@@ -9,12 +9,6 @@ export const metadata: Metadata = {
   description: 'Building reliable platforms, high-performing teams, and the future of technology leadership.',
 }
 
-const TAG_STYLES: Record<string, string> = {
-  sre: 'bg-violet-50 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
-  leadership: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
-  platform: 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300',
-  strategy: 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
-}
 
 const TAG_LABELS: Record<string, string> = {
   sre: 'SRE',

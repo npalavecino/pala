@@ -59,7 +59,7 @@ export function getAllPosts(): PostMeta[] {
     .map(parsePost)
     .filter((p): p is Post => p !== null)
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-    .map(({ content: _, ...meta }) => meta)
+    .map(({ content: _content, ...meta }) => meta)
 }
 
 export function getPostBySlug(slug: string): Post | null {

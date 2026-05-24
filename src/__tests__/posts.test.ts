@@ -1,6 +1,4 @@
-import path from 'path'
-import { TAG_LABELS } from '@/lib/posts'
-import type { Tag } from '@/lib/posts'
+import { TAG_LABELS, getAllPosts, getPostBySlug, getPostsByTag, getAllTags, getAllSlugs } from '@/lib/posts'
 
 jest.mock('fs', () => ({
   readdirSync: () => [
@@ -8,9 +6,7 @@ jest.mock('fs', () => ({
     'el-liderazgo-tecnologico-es-un-juego-de-personas.mdx',
     '_template.mdx',
   ],
-  readFileSync: (filePath: string) => {
-    if (filePath.includes('_template')) return ''
-    return `---
+  readFileSync: () => `---
 title: "Test post"
 excerpt: "Test excerpt"
 date: "2025-01-06"
@@ -22,8 +18,7 @@ published: true
 ## Test heading
 
 Some content here for reading time calculation.
-`
-  },
+`,
   existsSync: () => true,
 }))
 
@@ -50,8 +45,6 @@ describe('TAG_LABELS', () => {
 })
 
 describe('post functions', () => {
-  const { getAllPosts, getPostBySlug, getPostsByTag, getAllTags, getAllSlugs } = require('@/lib/posts')
-
   it('getAllPosts returns array', () => {
     const posts = getAllPosts()
     expect(Array.isArray(posts)).toBe(true)
@@ -59,7 +52,7 @@ describe('post functions', () => {
 
   it('getAllPosts excludes template files', () => {
     const posts = getAllPosts()
-    posts.forEach((p: any) => {
+    posts.forEach((p) => {
       expect(p.slug).not.toContain('_template')
     })
   })
@@ -74,17 +67,17 @@ describe('post functions', () => {
   it('getPostBySlug returns a post', () => {
     const post = getPostBySlug('el-futuro-del-sre-es-la-observabilidad-de-negocio')
     expect(post).not.toBeNull()
-    expect(post.title).toBe('Test post')
+    expect(post?.title).toBe('Test post')
   })
 
   it('getPostBySlug returns content', () => {
     const post = getPostBySlug('el-futuro-del-sre-es-la-observabilidad-de-negocio')
-    expect(post.content).toContain('Test heading')
+    expect(post?.content).toContain('Test heading')
   })
 
   it('getPostsByTag filters correctly', () => {
     const posts = getPostsByTag('sre')
-    posts.forEach((p: any) => {
+    posts.forEach((p) => {
       expect(p.tag).toBe('sre')
     })
   })
@@ -98,14 +91,14 @@ describe('post functions', () => {
   it('getAllSlugs returns array of strings', () => {
     const slugs = getAllSlugs()
     expect(Array.isArray(slugs)).toBe(true)
-    slugs.forEach((s: any) => {
+    slugs.forEach((s) => {
       expect(typeof s).toBe('string')
     })
   })
 
   it('getAllSlugs excludes template', () => {
     const slugs = getAllSlugs()
-    slugs.forEach((s: any) => {
+    slugs.forEach((s) => {
       expect(s).not.toContain('_template')
     })
   })
