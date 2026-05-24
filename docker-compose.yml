@@ -1,0 +1,24 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  nmpalavecino:
+    image: ghcr.io/npalavecino/nmpalavecino-site:latest
+    container_name: nmpalavecino
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+    networks:
+      - proxy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
