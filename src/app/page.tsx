@@ -89,9 +89,7 @@ export default function HomePage() {
                 </Link>
               </div>
             </div>
-            <div className="w-20 h-20 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-xl font-medium text-zinc-400 flex-shrink-0">
-              NP
-            </div>
+            <img src="/images/profile.svg" alt="Nicolás Palavecino" className="w-20 h-20 rounded-full flex-shrink-0" />
           </div>
         </section>
 

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#18181b"/>
+  <text x="100" y="200" font-family="system-ui,sans-serif" font-size="72" font-weight="500" fill="#fafafa">Nicolás</text>
+  <text x="100" y="290" font-family="system-ui,sans-serif" font-size="72" font-weight="500" fill="#fafafa">Palavecino</text>
+  <text x="100" y="380" font-family="system-ui,sans-serif" font-size="28" fill="#a1a1aa">Building reliable platforms, high-performing teams,</text>
+  <text x="100" y="420" font-family="system-ui,sans-serif" font-size="28" fill="#a1a1aa">and the future of technology leadership.</text>
+  <text x="100" y="520" font-family="system-ui,sans-serif" font-size="20" fill="#52525b">IT Director · Engineer · SRE</text>
+  <text x="100" y="560" font-family="system-ui,sans-serif" font-size="18" fill="#3f3f46">nmpalavecinov.com</text>
+</svg>

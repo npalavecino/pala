@@ -15,12 +15,16 @@ export const metadata: Metadata = {
   },
   description:
     'Building reliable platforms, high-performing teams, and the future of technology leadership.',
+  icons: {
+    icon: '/favicon.svg',
+    apple: '/favicon.svg',
+  },
   openGraph: {
     type: 'website',
     locale: 'es_CL',
     url: 'https://nmpalavecinov.com',
     siteName: 'Nicolás Palavecino',
-    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
+    images: [{ url: '/og-image.svg', width: 1200, height: 630 }],
   },
   twitter: {
     card: 'summary_large_image',

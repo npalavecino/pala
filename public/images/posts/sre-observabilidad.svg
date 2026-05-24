@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f5f3ff"/>
+  <circle cx="900" cy="300" r="180" fill="none" stroke="#c4b5fd" stroke-width="2" opacity="0.5"/>
+  <circle cx="900" cy="300" r="120" fill="none" stroke="#c4b5fd" stroke-width="2" opacity="0.3"/>
+  <circle cx="900" cy="300" r="60" fill="#c4b5fd" opacity="0.2"/>
+  <circle cx="900" cy="300" r="8" fill="#7c3aed"/>
+  <text x="80" y="280" font-family="system-ui,sans-serif" font-size="20" font-weight="500" fill="#7c3aed" letter-spacing="0.1em">SRE</text>
+  <text x="80" y="340" font-family="system-ui,sans-serif" font-size="36" font-weight="500" fill="#18181b">Observabilidad</text>
+  <text x="80" y="390" font-family="system-ui,sans-serif" font-size="36" font-weight="500" fill="#18181b">de negocio</text>
+</svg>
