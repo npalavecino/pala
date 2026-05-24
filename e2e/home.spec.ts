@@ -13,6 +13,5 @@ test('navigation links are present', async ({ page }) => {
 
 test('hero section renders name', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByText('Nicolás')).toBeVisible()
-  await expect(page.getByText('Palavecino')).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Nicolás Palavecino/i })).toBeVisible()
 })
