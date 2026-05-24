@@ -13,6 +13,7 @@ export interface PostMeta {
   excerpt: string
   date: string
   tag: Tag
+  coverImage?: string
   readingTime: number
   published: boolean
 }
@@ -26,6 +27,13 @@ export const TAG_LABELS: Record<Tag, string> = {
   leadership: 'Leadership',
   platform: 'Platform',
   strategy: 'Strategy',
+}
+
+export const TAG_GRADIENTS: Record<Tag, string> = {
+  sre: 'from-violet-100 via-violet-50 to-indigo-50 dark:from-violet-950 dark:via-violet-900 dark:to-indigo-950',
+  leadership: 'from-emerald-100 via-emerald-50 to-teal-50 dark:from-emerald-950 dark:via-emerald-900 dark:to-teal-950',
+  platform: 'from-blue-100 via-blue-50 to-cyan-50 dark:from-blue-950 dark:via-blue-900 dark:to-cyan-950',
+  strategy: 'from-amber-100 via-amber-50 to-orange-50 dark:from-amber-950 dark:via-amber-900 dark:to-orange-950',
 }
 
 function parsePost(filename: string): Post | null {
@@ -46,6 +54,7 @@ function parsePost(filename: string): Post | null {
     excerpt: data.excerpt,
     date: data.date,
     tag: data.tag as Tag,
+    coverImage: data.coverImage || undefined,
     readingTime: Math.ceil(stats.minutes),
     published: data.published,
     content,

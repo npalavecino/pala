@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { MDXRemote } from 'next-mdx-remote/rsc'
 import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
+import PostCover from '@/components/PostCover'
 import { getPostBySlug, getAllSlugs, TAG_LABELS } from '@/lib/posts'
 import type { Tag } from '@/lib/posts'
 import type { Metadata } from 'next'
@@ -44,6 +45,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       type: 'article',
       publishedTime: post.date,
       authors: ['Nicolás Palavecino'],
+      images: post.coverImage ? [{ url: post.coverImage }] : [],
     },
   }
 }
@@ -59,7 +61,6 @@ export default async function PostPage({ params }: { params: Params }) {
       <Nav />
       <main className="max-w-2xl mx-auto px-6">
 
-        {/* Back link */}
         <div className="pt-10 pb-2">
           <Link
             href="/posts"
@@ -69,8 +70,16 @@ export default async function PostPage({ params }: { params: Params }) {
           </Link>
         </div>
 
-        {/* Header */}
-        <header className="pt-6 pb-10 border-b border-zinc-100 dark:border-zinc-800">
+        <div className="mt-6 rounded-xl overflow-hidden border border-zinc-100 dark:border-zinc-800">
+          <PostCover
+            tag={post.tag}
+            coverImage={post.coverImage}
+            title={post.title}
+            size="lg"
+          />
+        </div>
+
+        <header className="pt-8 pb-10 border-b border-zinc-100 dark:border-zinc-800">
           <div className="flex items-center gap-3 mb-4">
             <span className={`text-xs px-2.5 py-0.5 rounded-md font-medium ${TAG_STYLES[post.tag]}`}>
               {TAG_LABELS[post.tag]}
@@ -88,12 +97,10 @@ export default async function PostPage({ params }: { params: Params }) {
           </div>
         </header>
 
-        {/* Content */}
-        <article className="py-10 prose prose-zinc dark:prose-invert prose-headings:font-medium prose-headings:tracking-tight prose-h2:text-xl prose-h2:mt-10 prose-h2:mb-4 prose-p:text-base prose-p:leading-relaxed prose-p:text-zinc-600 dark:prose-p:text-zinc-400 prose-pre:bg-zinc-50 dark:prose-pre:bg-zinc-900 prose-pre:border prose-pre:border-zinc-200 dark:prose-pre:border-zinc-800 prose-pre:rounded-lg prose-code:text-sm prose-strong:text-zinc-900 dark:prose-strong:text-zinc-100 prose-a:text-zinc-900 dark:prose-a:text-zinc-100 prose-a:underline prose-a:underline-offset-2 max-w-none">
+        <article className="py-10 prose prose-zinc dark:prose-invert prose-headings:font-medium prose-headings:tracking-tight prose-h2:text-xl prose-h2:mt-10 prose-h2:mb-4 prose-p:text-base prose-p:leading-relaxed prose-p:text-zinc-600 dark:prose-p:text-zinc-400 prose-pre:bg-zinc-50 dark:prose-pre:bg-zinc-900 prose-pre:border prose-pre:border-zinc-200 dark:prose-pre:border-zinc-800 prose-pre:rounded-lg prose-code:text-sm prose-strong:text-zinc-900 dark:prose-strong:text-zinc-100 prose-a:text-zinc-900 dark:prose-a:text-zinc-100 prose-a:underline prose-a:underline-offset-2 prose-img:rounded-lg prose-img:border prose-img:border-zinc-200 dark:prose-img:border-zinc-800 max-w-none">
           <MDXRemote source={post.content} />
         </article>
 
-        {/* CTA */}
         <div className="py-10 border-t border-zinc-100 dark:border-zinc-800">
           <div className="bg-zinc-50 dark:bg-zinc-900 rounded-xl p-8 flex items-center justify-between gap-6">
             <div>

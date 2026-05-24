@@ -1,4 +1,4 @@
-import { TAG_LABELS, getAllPosts, getPostBySlug, getPostsByTag, getAllTags, getAllSlugs } from '@/lib/posts'
+import { TAG_LABELS, TAG_GRADIENTS, getAllPosts, getPostBySlug, getPostsByTag, getAllTags, getAllSlugs } from '@/lib/posts'
 
 jest.mock('fs', () => ({
   readdirSync: () => [
@@ -21,6 +21,12 @@ Some content here for reading time calculation.
 `,
   existsSync: () => true,
 }))
+
+describe('TAG_GRADIENTS', () => {
+  it('has gradient for each tag', () => {
+    expect(Object.keys(TAG_GRADIENTS)).toHaveLength(4)
+  })
+})
 
 describe('TAG_LABELS', () => {
   it('has label for sre', () => {

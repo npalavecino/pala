@@ -158,6 +158,7 @@ export default function HomePage() {
                       {TAG_LABELS[post.tag] ?? post.tag}
                     </p>
                     <p className="text-sm font-medium">{post.title}</p>
+                    <p className="text-xs text-zinc-400 mt-1">{post.excerpt?.slice(0, 80)}...</p>
                   </div>
                   <span className="text-xs text-zinc-400 ml-4 whitespace-nowrap">
                     {post.readingTime} min

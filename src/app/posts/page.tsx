@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
+import PostCover from '@/components/PostCover'
 import { getAllPosts, TAG_LABELS } from '@/lib/posts'
 import type { Tag } from '@/lib/posts'
 import type { Metadata } from 'next'
@@ -51,15 +52,21 @@ export default function PostsPage() {
             <p className="text-sm text-zinc-400">No hay posts publicados todavía.</p>
           )}
 
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-5">
             {posts.map((post) => (
               <Link
                 key={post.slug}
                 href={`/posts/${post.slug}`}
-                className="group flex items-start gap-4 py-5 border-b border-zinc-100 dark:border-zinc-800 hover:opacity-70 transition-opacity"
+                className="group block border border-zinc-100 dark:border-zinc-800 rounded-xl overflow-hidden hover:border-zinc-300 dark:hover:border-zinc-600 transition-all duration-200 hover:shadow-sm"
               >
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
+                <PostCover
+                  tag={post.tag}
+                  coverImage={post.coverImage}
+                  title={post.title}
+                />
+
+                <div className="p-5">
+                  <div className="flex items-center gap-3 mb-3">
                     <span className={`text-xs px-2.5 py-0.5 rounded-md font-medium ${TAG_STYLES[post.tag]}`}>
                       {TAG_LABELS[post.tag]}
                     </span>
@@ -67,16 +74,24 @@ export default function PostsPage() {
                       {formatDate(post.date)}
                     </span>
                   </div>
-                  <p className="text-base font-medium mb-1.5">
+
+                  <h2 className="text-lg font-medium mb-2 group-hover:text-zinc-600 dark:group-hover:text-zinc-300 transition-colors">
                     {post.title}
-                  </p>
-                  <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                  </h2>
+
+                  <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed mb-4">
                     {post.excerpt}
                   </p>
+
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-zinc-400">
+                      {post.readingTime} min de lectura
+                    </span>
+                    <span className="text-xs text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-zinc-100 transition-colors">
+                      leer →
+                    </span>
+                  </div>
                 </div>
-                <span className="text-xs text-zinc-400 whitespace-nowrap mt-7">
-                  {post.readingTime} min
-                </span>
               </Link>
             ))}
           </div>
