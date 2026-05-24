@@ -88,7 +88,7 @@ export default function HomePage() {
                   leer el blog
                 </Link>
                 <Link
-                  href="/contact"
+                  href="/hablemos"
                   className="text-sm text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors flex items-center gap-1"
                 >
                   work with me →
@@ -184,7 +184,7 @@ export default function HomePage() {
               </p>
             </div>
             <Link
-              href="/contact"
+              href="/hablemos"
               className="text-sm font-medium px-5 py-2.5 border border-zinc-300 dark:border-zinc-600 rounded-md bg-white dark:bg-zinc-950 hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors whitespace-nowrap"
             >
               escribime
