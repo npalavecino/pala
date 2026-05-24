@@ -22,6 +22,9 @@ RUN npm run build
 FROM node:20-alpine AS runner
 WORKDIR /app
 
+# Parchear TODAS las vulnerabilidades del sistema base
+RUN apk update && apk upgrade --no-cache && rm -rf /var/cache/apk/*
+
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
