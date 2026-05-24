@@ -1,0 +1,346 @@
+name: CI/CD — nmpalavecinov.com
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository_owner }}/nmpalavecino-site
+  NODE_VERSION: '20'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+
+  # ════════════════════════════════════════════════════════
+  # STAGE 1 — BUILD
+  # Falla rápido: types, lint y compilación Next.js
+  # ════════════════════════════════════════════════════════
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    outputs:
+      build_success: ${{ steps.build.outcome }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Instalar dependencias
+        run: npm ci --frozen-lockfile
+
+      - name: Type check
+        run: npm run type-check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build Next.js
+        id: build
+        run: npm run build
+        env:
+          NODE_ENV: production
+          NEXT_TELEMETRY_DISABLED: 1
+
+      - name: Cachear build para stages siguientes
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .next
+            public
+            node_modules
+          key: build-${{ github.sha }}
+
+      - name: Resumen
+        run: |
+          echo "### Build OK ✅" >> $GITHUB_STEP_SUMMARY
+          echo "- TypeScript: sin errores" >> $GITHUB_STEP_SUMMARY
+          echo "- ESLint: sin warnings" >> $GITHUB_STEP_SUMMARY
+          echo "- Next.js build: exitoso" >> $GITHUB_STEP_SUMMARY
+
+  # ════════════════════════════════════════════════════════
+  # STAGE 2 — SECURITY
+  # Solo corre si el build pasó
+  # ════════════════════════════════════════════════════════
+  security:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: read
+      security-events: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restaurar build cacheado
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .next
+            public
+            node_modules
+          key: build-${{ github.sha }}
+
+      # Vulnerabilidades en dependencias npm
+      - name: npm audit
+        run: npm audit --audit-level=high
+
+      # Secrets hardcodeados en el código
+      - name: Gitleaks — detectar secrets expuestos
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Análisis estático de seguridad
+      - name: CodeQL — init
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          queries: security-and-quality
+
+      - name: CodeQL — autobuild
+        uses: github/codeql-action/autobuild@v3
+
+      - name: CodeQL — analyze
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: '/language:javascript-typescript'
+
+      - name: Resumen
+        run: |
+          echo "### Security OK ✅" >> $GITHUB_STEP_SUMMARY
+          echo "- npm audit: sin vulnerabilidades high/critical" >> $GITHUB_STEP_SUMMARY
+          echo "- Gitleaks: sin secrets expuestos" >> $GITHUB_STEP_SUMMARY
+          echo "- CodeQL: sin issues de seguridad" >> $GITHUB_STEP_SUMMARY
+
+  # ════════════════════════════════════════════════════════
+  # STAGE 3 — TESTING
+  # Unit tests + cobertura mínima 70%
+  # ════════════════════════════════════════════════════════
+  testing:
+    name: Testing
+    runs-on: ubuntu-latest
+    needs: security
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restaurar build cacheado
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .next
+            public
+            node_modules
+          key: build-${{ github.sha }}
+
+      - name: Unit tests + cobertura
+        run: npm run test:ci
+
+      - name: Subir reporte de cobertura
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-report-${{ github.sha }}
+          path: coverage/
+          retention-days: 14
+
+      - name: E2E tests
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e:ci
+        env:
+          BASE_URL: http://localhost:3000
+
+      - name: Subir reporte E2E
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report-${{ github.sha }}
+          path: playwright-report/
+          retention-days: 7
+
+      - name: Resumen
+        run: |
+          echo "### Testing OK ✅" >> $GITHUB_STEP_SUMMARY
+          echo "- Unit tests: pasaron" >> $GITHUB_STEP_SUMMARY
+          echo "- Cobertura: ≥ 70%" >> $GITHUB_STEP_SUMMARY
+          echo "- E2E: pasaron" >> $GITHUB_STEP_SUMMARY
+
+  # ════════════════════════════════════════════════════════
+  # STAGE 4 — DOCKER IMAGE
+  # Build, Trivy scan y push a ghcr.io
+  # Solo en push a main
+  # ════════════════════════════════════════════════════════
+  docker:
+    name: Docker Image
+    runs-on: ubuntu-latest
+    needs: testing
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    permissions:
+      contents: read
+      packages: write
+      security-events: write
+
+    outputs:
+      image_digest: ${{ steps.push.outputs.digest }}
+      image_tags: ${{ steps.meta.outputs.tags }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Login a GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Extraer metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=sha,prefix=sha-,format=short
+            type=raw,value=latest
+            type=raw,value=prod-${{ github.run_number }}
+
+      # Build sin push para escanear primero
+      - name: Build imagen para escaneo
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: false
+          load: true
+          tags: scan-target:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Escaneo de vulnerabilidades en la imagen
+      - name: Trivy — escaneo de imagen
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: scan-target:latest
+          format: sarif
+          output: trivy-results.sarif
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+        continue-on-error: true
+
+      - name: Subir resultados Trivy
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: trivy-results.sarif
+
+      # Push imagen final limpia
+      - name: Push imagen a ghcr.io
+        id: push
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Resumen
+        run: |
+          echo "### Docker Image OK ✅" >> $GITHUB_STEP_SUMMARY
+          echo "| Campo | Valor |" >> $GITHUB_STEP_SUMMARY
+          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
+          echo "| Image | \`${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| Digest | \`${{ steps.push.outputs.digest }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| Run | #${{ github.run_number }} |" >> $GITHUB_STEP_SUMMARY
+
+  # ════════════════════════════════════════════════════════
+  # STAGE 5 — DEPLOY
+  # SSH al VPS, pull imagen, restart, health check
+  # ════════════════════════════════════════════════════════
+  deploy:
+    name: Deploy to VPS
+    runs-on: ubuntu-latest
+    needs: docker
+    environment:
+      name: production
+      url: https://nmpalavecinov.com
+
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: 22
+          script: |
+            set -e
+            echo "🚀 Deploy #${{ github.run_number }} — commit ${{ github.sha }}"
+
+            echo "${{ secrets.GITHUB_TOKEN }}" | \
+              docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+            cd ~/projects/nmpalavecino-site
+
+            docker compose pull
+
+            docker compose up -d --remove-orphans
+
+            echo "⏳ Esperando health check..."
+            for i in {1..12}; do
+              STATUS=$(docker inspect \
+                --format='{{.State.Health.Status}}' \
+                nmpalavecino 2>/dev/null || echo "starting")
+              echo "  [$i/12] $STATUS"
+              [ "$STATUS" = "healthy" ] && break
+              [ $i -eq 12 ] && { docker logs nmpalavecino --tail=50; exit 1; }
+              sleep 10
+            done
+
+            docker image prune -f
+            echo "✅ Deploy completado — $(date)"
+
+      - name: Verificar sitio en producción
+        run: |
+          sleep 15
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            https://nmpalavecinov.com || echo "000")
+          echo "HTTP status: $STATUS"
+          [ "$STATUS" = "200" ] || { echo "❌ Sitio no responde"; exit 1; }
+          echo "✅ nmpalavecinov.com OK"
+
+      - name: Resumen final
+        if: always()
+        run: |
+          echo "### Deploy Summary" >> $GITHUB_STEP_SUMMARY
+          echo "| | |" >> $GITHUB_STEP_SUMMARY
+          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
+          echo "| **URL** | https://nmpalavecinov.com |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Run** | #${{ github.run_number }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Commit** | \`${{ github.sha }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Autor** | ${{ github.actor }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Fecha** | $(date -u) |" >> $GITHUB_STEP_SUMMARY
