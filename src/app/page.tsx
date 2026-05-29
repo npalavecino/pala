@@ -64,7 +64,7 @@ export default function HomePage() {
                 Construyendo plataformas confiables, equipos de alto rendimiento y el futuro del liderazgo tecnológico.
               </p>
               <div className="flex gap-2 flex-wrap mb-6">
-                {['Director de TI', 'Ingeniero', 'SRE'].map((r) => (
+                {['VP of Engineering', 'Platform Strategy', 'Operational Excellence'].map((r) => (
                   <span
                     key={r}
                     className="text-xs px-3 py-1 rounded-full border border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 font-medium tracking-wide uppercase"
