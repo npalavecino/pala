@@ -12,8 +12,8 @@ import Nav from '@/components/Nav'
 describe('Nav', () => {
   beforeEach(() => render(<Nav />))
 
-  it('renders logo with hash', () => {
-    expect(screen.getByText('#')).toBeInTheDocument()
+  it('renders logo with dot-slash', () => {
+    expect(screen.getByText('./')).toBeInTheDocument()
     expect(screen.getByText('nmpalavecino')).toBeInTheDocument()
   })
 
