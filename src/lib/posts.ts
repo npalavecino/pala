@@ -24,9 +24,9 @@ export interface Post extends PostMeta {
 
 export const TAG_LABELS: Record<Tag, string> = {
   sre: 'SRE',
-  leadership: 'Leadership',
-  platform: 'Platform',
-  strategy: 'Strategy',
+  leadership: 'Liderazgo',
+  platform: 'Plataforma',
+  strategy: 'Estrategia',
 }
 
 export const TAG_GRADIENTS: Record<Tag, string> = {

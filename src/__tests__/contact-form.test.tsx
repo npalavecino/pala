@@ -6,20 +6,20 @@ describe('ContactForm', () => {
   beforeEach(() => render(<ContactForm />))
 
   describe('rendering', () => {
-    it('renders Advisory service option', () => {
-      expect(screen.getByText('Advisory')).toBeInTheDocument()
+    it('renders Asesoría service option', () => {
+      expect(screen.getByText('Asesoría')).toBeInTheDocument()
     })
 
-    it('renders Consulting service option', () => {
-      expect(screen.getByText('Consulting')).toBeInTheDocument()
+    it('renders Consultoría service option', () => {
+      expect(screen.getByText('Consultoría')).toBeInTheDocument()
     })
 
-    it('renders Mentoring service option', () => {
-      expect(screen.getByText('Mentoring')).toBeInTheDocument()
+    it('renders Mentoría service option', () => {
+      expect(screen.getByText('Mentoría')).toBeInTheDocument()
     })
 
-    it('renders Speaking service option', () => {
-      expect(screen.getByText('Speaking')).toBeInTheDocument()
+    it('renders Charlas service option', () => {
+      expect(screen.getByText('Charlas')).toBeInTheDocument()
     })
 
     it('renders name input', () => {
@@ -76,8 +76,8 @@ describe('ContactForm', () => {
   })
 
   describe('service selection', () => {
-    it('selects Advisory service on click', () => {
-      const btn = screen.getByText('Advisory').closest('button')!
+    it('selects Asesoría service on click', () => {
+      const btn = screen.getByText('Asesoría').closest('button')!
       fireEvent.click(btn)
       expect(btn).toHaveClass('border-zinc-900')
     })
@@ -85,7 +85,7 @@ describe('ContactForm', () => {
     it('clears service error when service is selected', () => {
       fireEvent.click(screen.getByRole('button', { name: /enviar mensaje/i }))
       expect(screen.getByText(/elegí un tipo de colaboración/i)).toBeInTheDocument()
-      fireEvent.click(screen.getByText('Advisory').closest('button')!)
+      fireEvent.click(screen.getByText('Asesoría').closest('button')!)
       expect(screen.queryByText(/elegí un tipo de colaboración/i)).not.toBeInTheDocument()
     })
   })

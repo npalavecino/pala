@@ -1,25 +1,24 @@
 import Link from 'next/link'
 import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
-import { getAllPosts } from '@/lib/posts'
+import { getAllPosts, TAG_LABELS } from '@/lib/posts'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Nicolás Palavecino — IT Director',
-  description: 'Building reliable platforms, high-performing teams, and the future of technology leadership.',
+  title: 'Nicolás Palavecino — Director de TI',
+  description: 'Construyendo plataformas confiables, equipos de alto rendimiento y el futuro del liderazgo tecnológico.',
 }
 
-
-const TAG_LABELS: Record<string, string> = {
+const TAG_LABELS_LOCAL: Record<string, string> = {
   sre: 'SRE',
-  leadership: 'Leadership',
-  platform: 'Platform',
-  strategy: 'Strategy',
+  leadership: 'Liderazgo',
+  platform: 'Plataforma',
+  strategy: 'Estrategia',
 }
 
-const BELIEFS = [
+const CREENCIAS = [
   {
-    title: 'Reliability es un resultado de negocio',
+    title: 'La confiabilidad es un resultado de negocio',
     desc: 'No una métrica técnica. El uptime no significa nada si tus usuarios no confían en la plataforma.',
   },
   {
@@ -36,11 +35,11 @@ const BELIEFS = [
   },
 ]
 
-const EXPERTISE = [
-  { name: 'Site Reliability Engineering', tags: ['SLOs', 'Observabilidad', 'Incident Mgmt'] },
-  { name: 'Platform Engineering', tags: ['Docker', 'Kubernetes', 'IaC'] },
-  { name: 'Engineering Leadership', tags: ['Team Building', 'Hiring', 'Cultura'] },
-  { name: 'Technology Strategy', tags: ['Roadmaps', 'Stakeholders', 'OKRs'] },
+const ESPECIALIDADES = [
+  { name: 'Ingeniería de Confiabilidad (SRE)', tags: ['SLOs', 'Observabilidad', 'Gestión de incidentes'] },
+  { name: 'Ingeniería de Plataformas', tags: ['Docker', 'Kubernetes', 'IaC'] },
+  { name: 'Liderazgo de Ingeniería', tags: ['Formación de equipos', 'Contratación', 'Cultura'] },
+  { name: 'Estrategia Tecnológica', tags: ['Roadmaps', 'Stakeholders', 'OKRs'] },
 ]
 
 export default function HomePage() {
@@ -62,10 +61,10 @@ export default function HomePage() {
                 Nicolás<br />Palavecino
               </h1>
               <p className="text-base text-zinc-500 dark:text-zinc-400 leading-relaxed mb-5 max-w-md">
-                Building reliable platforms, high-performing teams, and the future of technology leadership.
+                Construyendo plataformas confiables, equipos de alto rendimiento y el futuro del liderazgo tecnológico.
               </p>
               <div className="flex gap-2 flex-wrap mb-6">
-                {['IT Director', 'Engineer', 'SRE'].map((r) => (
+                {['Director de TI', 'Ingeniero', 'SRE'].map((r) => (
                   <span
                     key={r}
                     className="text-xs px-3 py-1 rounded-full border border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 font-medium tracking-wide uppercase"
@@ -79,27 +78,27 @@ export default function HomePage() {
                   href="/posts"
                   className="text-sm font-medium px-4 py-2 border border-zinc-300 dark:border-zinc-600 rounded-md hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors"
                 >
-                  leer el blog
+                  Leer el blog
                 </Link>
                 <Link
                   href="/hablemos"
                   className="text-sm text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors flex items-center gap-1"
                 >
-                  work with me →
+                  Hablemos →
                 </Link>
               </div>
             </div>
-            <img src="/images/profile.svg" alt="Nicolás Palavecino" className="w-20 h-20 rounded-full flex-shrink-0" />
+            <img src="/images/profile.jpg" alt="Nicolás Palavecino" className="w-20 h-20 rounded-full flex-shrink-0 object-cover" />
           </div>
         </section>
 
-        {/* ── What I believe ── */}
+        {/* ── Lo que creo ── */}
         <section className="py-14 border-b border-zinc-100 dark:border-zinc-800">
           <p className="text-xs font-medium text-zinc-400 tracking-widest uppercase mb-6">
-            What I believe
+            Lo que creo
           </p>
           <div className="grid grid-cols-2 gap-px bg-zinc-100 dark:bg-zinc-800 border border-zinc-100 dark:border-zinc-800 rounded-xl overflow-hidden">
-            {BELIEFS.map((b) => (
+            {CREENCIAS.map((b) => (
               <div
                 key={b.title}
                 className="bg-white dark:bg-zinc-950 p-5"
@@ -111,13 +110,13 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ── Expertise ── */}
+        {/* ── Especialidades ── */}
         <section className="py-14 border-b border-zinc-100 dark:border-zinc-800">
           <p className="text-xs font-medium text-zinc-400 tracking-widest uppercase mb-6">
-            Areas of expertise
+            Áreas de especialización
           </p>
           <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
-            {EXPERTISE.map((e) => (
+            {ESPECIALIDADES.map((e) => (
               <div key={e.name} className="flex items-baseline justify-between py-4">
                 <span className="text-sm font-medium">{e.name}</span>
                 <div className="flex gap-3">
@@ -130,7 +129,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ── Recent posts ── */}
+        {/* ── Posts recientes ── */}
         {posts.length > 0 && (
           <section className="py-14 border-b border-zinc-100 dark:border-zinc-800">
             <div className="flex items-baseline justify-between mb-6">
@@ -167,20 +166,20 @@ export default function HomePage() {
           </section>
         )}
 
-        {/* ── CTA contacto ── */}
+        {/* ── CTA ── */}
         <section className="py-14">
           <div className="bg-zinc-50 dark:bg-zinc-900 rounded-xl p-8 flex items-center justify-between gap-6">
             <div>
               <p className="text-base font-medium mb-1">Trabajemos juntos</p>
               <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                Advisory · Consulting · Mentoring · Speaking
+                Asesoría · Consultoría · Mentoría · Charlas
               </p>
             </div>
             <Link
               href="/hablemos"
               className="text-sm font-medium px-5 py-2.5 border border-zinc-300 dark:border-zinc-600 rounded-md bg-white dark:bg-zinc-950 hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors whitespace-nowrap"
             >
-              escribime
+              Hablemos
             </Link>
           </div>
         </section>

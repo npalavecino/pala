@@ -5,10 +5,10 @@ import { useState } from 'react'
 type FormState = 'idle' | 'loading' | 'success' | 'error'
 
 const SERVICES = [
-  { id: 'advisory', label: 'Advisory', desc: 'Acompañamiento estratégico para líderes tech' },
-  { id: 'consulting', label: 'Consulting', desc: 'Proyectos puntuales de arquitectura o procesos' },
-  { id: 'mentoring', label: 'Mentoring', desc: 'Para ingenieros que quieren crecer a roles de liderazgo' },
-  { id: 'speaking', label: 'Speaking', desc: 'Charlas y keynotes sobre SRE, liderazgo y plataformas' },
+  { id: 'advisory', label: 'Asesoría', desc: 'Acompañamiento estratégico para líderes tech' },
+  { id: 'consulting', label: 'Consultoría', desc: 'Proyectos puntuales de arquitectura o procesos' },
+  { id: 'mentoring', label: 'Mentoría', desc: 'Para ingenieros que quieren crecer a roles de liderazgo' },
+  { id: 'speaking', label: 'Charlas', desc: 'Charlas y keynotes sobre SRE, liderazgo y plataformas' },
 ]
 
 export default function ContactForm() {

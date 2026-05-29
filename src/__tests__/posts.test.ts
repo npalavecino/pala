@@ -34,15 +34,15 @@ describe('TAG_LABELS', () => {
   })
 
   it('has label for leadership', () => {
-    expect(TAG_LABELS['leadership']).toBe('Leadership')
+    expect(TAG_LABELS['leadership']).toBe('Liderazgo')
   })
 
   it('has label for platform', () => {
-    expect(TAG_LABELS['platform']).toBe('Platform')
+    expect(TAG_LABELS['platform']).toBe('Plataforma')
   })
 
   it('has label for strategy', () => {
-    expect(TAG_LABELS['strategy']).toBe('Strategy')
+    expect(TAG_LABELS['strategy']).toBe('Estrategia')
   })
 
   it('has exactly 4 tags', () => {

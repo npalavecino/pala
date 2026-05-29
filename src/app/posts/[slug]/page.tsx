@@ -15,7 +15,7 @@ const TAG_STYLES: Record<Tag, string> = {
   strategy: 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
 }
 
-function formatDate(dateStr: string): string {
+function formatearFecha(dateStr: string): string {
   const date = new Date(dateStr)
   return date.toLocaleDateString('es-CL', {
     day: 'numeric',
@@ -66,7 +66,7 @@ export default async function PostPage({ params }: { params: Params }) {
             href="/posts"
             className="text-sm text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors flex items-center gap-1.5"
           >
-            ← todos los posts
+            ← Todos los posts
           </Link>
         </div>
 
@@ -89,7 +89,7 @@ export default async function PostPage({ params }: { params: Params }) {
             {post.title}
           </h1>
           <div className="flex items-center gap-4 text-sm text-zinc-400">
-            <span>{formatDate(post.date)}</span>
+            <span>{formatearFecha(post.date)}</span>
             <span>·</span>
             <span>{post.readingTime} min de lectura</span>
             <span>·</span>
@@ -113,7 +113,7 @@ export default async function PostPage({ params }: { params: Params }) {
               href="/hablemos"
               className="text-sm font-medium px-5 py-2.5 border border-zinc-300 dark:border-zinc-600 rounded-md bg-white dark:bg-zinc-950 hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors whitespace-nowrap"
             >
-              hablemos
+              Hablemos
             </Link>
           </div>
         </div>

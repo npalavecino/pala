@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     template: '%s · Nicolás Palavecino',
   },
   description:
-    'Building reliable platforms, high-performing teams, and the future of technology leadership.',
+    'Construyendo plataformas confiables, equipos de alto rendimiento y el futuro del liderazgo tecnológico.',
   icons: {
     icon: '/favicon.svg',
     apple: '/favicon.svg',

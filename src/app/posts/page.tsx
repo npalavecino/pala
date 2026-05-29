@@ -18,7 +18,7 @@ const TAG_STYLES: Record<Tag, string> = {
   strategy: 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
 }
 
-function formatDate(dateStr: string): string {
+function formatearFecha(dateStr: string): string {
   const date = new Date(dateStr)
   return date.toLocaleDateString('es-CL', {
     day: 'numeric',
@@ -71,7 +71,7 @@ export default function PostsPage() {
                       {TAG_LABELS[post.tag]}
                     </span>
                     <span className="text-xs text-zinc-400">
-                      {formatDate(post.date)}
+                      {formatearFecha(post.date)}
                     </span>
                   </div>
 
