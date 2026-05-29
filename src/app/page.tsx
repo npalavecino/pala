@@ -53,7 +53,7 @@ export default function HomePage() {
         {/* ── Hero ── */}
         <section className="pt-16 pb-12 border-b border-zinc-100 dark:border-zinc-800">
           <p className="text-xs font-medium text-zinc-400 tracking-widest uppercase mb-5">
-            #nmpalavecino
+            ./nmpalavecino
           </p>
           <div className="flex items-start justify-between gap-6">
             <div className="flex-1">

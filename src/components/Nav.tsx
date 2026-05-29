@@ -8,7 +8,7 @@ export default function Nav() {
           href="/"
           className="text-sm font-medium tracking-tight hover:opacity-70 transition-opacity"
         >
-          <span className="text-zinc-400">#</span>nmpalavecino
+          <span className="text-zinc-400">./</span>nmpalavecino
         </Link>
 
         <div className="flex items-center gap-6">
