@@ -7,8 +7,9 @@ test('home page loads correctly', async ({ page }) => {
 
 test('navigation links are present', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('link', { name: /posts/i })).toBeVisible()
-  await expect(page.getByRole('link', { name: /hablemos/i })).toBeVisible()
+  const nav = page.getByRole('navigation')
+  await expect(nav.getByRole('link', { name: /posts/i })).toBeVisible()
+  await expect(nav.getByRole('link', { name: /hablemos/i })).toBeVisible()
 })
 
 test('hero section renders name', async ({ page }) => {
