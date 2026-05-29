@@ -88,7 +88,7 @@ export default function HomePage() {
                 </Link>
               </div>
             </div>
-            <img src="/images/profile.jpg" alt="Nicolás Palavecino" className="w-20 h-20 rounded-full flex-shrink-0 object-cover" />
+            <img src="/images/profile.jpg" alt="Nicolás Palavecino" className="w-28 h-28 rounded-full flex-shrink-0 object-cover" />
           </div>
         </section>
 
