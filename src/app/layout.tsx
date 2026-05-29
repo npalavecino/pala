@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
+import SocialSidebar from '@/components/SocialSidebar'
 import './globals.css'
 
 const inter = Inter({
@@ -10,7 +11,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Nicolás Palavecino — IT Director',
+    default: 'Nicolás Palavecino — Director de TI',
     template: '%s · Nicolás Palavecino',
   },
   description:
@@ -42,6 +43,7 @@ export default function RootLayout({
   return (
     <html lang="es" suppressHydrationWarning>
       <body className={`${inter.variable} font-sans bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 antialiased`}>
+        <SocialSidebar />
         {children}
       </body>
     </html>
