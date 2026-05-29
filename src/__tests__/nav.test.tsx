@@ -8,8 +8,8 @@ jest.mock('next/navigation', () => ({
 }))
 
 jest.mock('next/link', () => {
-  return function Link({ children, href }: { children: React.ReactNode; href: string }) {
-    return <a href={href}>{children}</a>
+  return function Link({ children, href, className }: { children: React.ReactNode; href: string; className?: string }) {
+    return <a href={href} className={className}>{children}</a>
   }
 })
 
