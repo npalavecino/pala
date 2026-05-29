@@ -23,7 +23,7 @@ export default function Nav() {
 
         <div className="flex items-center gap-1 bg-zinc-100 dark:bg-zinc-800 rounded-lg p-1">
           {NAV_LINKS.map((link) => {
-            const isActive = pathname === link.href || pathname.startsWith(link.href + '/')
+            const isActive = pathname === link.href || (pathname?.startsWith(link.href + '/') ?? false)
 
             return (
               <Link

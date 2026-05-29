@@ -7,6 +7,10 @@ jest.mock('next/link', () => {
   }
 })
 
+jest.mock('next/navigation', () => ({
+  usePathname: () => '/',
+}))
+
 import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
 

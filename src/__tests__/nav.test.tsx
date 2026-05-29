@@ -54,20 +54,20 @@ describe('Nav', () => {
     expect(screen.getByRole('navigation')).toBeInTheDocument()
   })
 
-  it('highlights Posts when on /posts', () => {
+  it('applies active classes when on /posts', () => {
     mockPathname = '/posts'
     render(<Nav />)
     const link = screen.getByRole('link', { name: 'Posts' })
-    expect(link).toHaveClass('bg-white')
-    expect(link).toHaveClass('font-medium')
+    expect(link.className).toContain('font-medium')
+    expect(link.className).toContain('shadow-sm')
   })
 
-  it('highlights Hablemos when on /hablemos', () => {
+  it('applies active classes when on /hablemos', () => {
     mockPathname = '/hablemos'
     render(<Nav />)
     const link = screen.getByRole('link', { name: 'Hablemos' })
-    expect(link).toHaveClass('bg-white')
-    expect(link).toHaveClass('font-medium')
+    expect(link.className).toContain('font-medium')
+    expect(link.className).toContain('shadow-sm')
   })
 
   it('no link is active on home page', () => {
@@ -75,14 +75,14 @@ describe('Nav', () => {
     render(<Nav />)
     const posts = screen.getByRole('link', { name: 'Posts' })
     const hablemos = screen.getByRole('link', { name: 'Hablemos' })
-    expect(posts).not.toHaveClass('bg-white')
-    expect(hablemos).not.toHaveClass('bg-white')
+    expect(posts.className).not.toContain('font-medium')
+    expect(hablemos.className).not.toContain('font-medium')
   })
 
-  it('highlights Posts on nested post routes', () => {
+  it('applies active classes on nested post routes', () => {
     mockPathname = '/posts/my-article'
     render(<Nav />)
     const link = screen.getByRole('link', { name: 'Posts' })
-    expect(link).toHaveClass('bg-white')
+    expect(link.className).toContain('font-medium')
   })
 })
