@@ -1,0 +1,28 @@
+[Unit]
+Description=nmpalavecinov.com — desplegar imagen nueva si existe
+Documentation=https://github.com/npalavecino/pala/blob/main/deploy/vps/README.md
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=deploy
+Group=deploy
+SupplementaryGroups=docker
+Environment=DOCKER_CONFIG=/opt/nmpalavecino-site/.docker
+Environment=HOME=/var/lib/nmpalavecino
+ExecStart=/usr/local/bin/nmpalavecino-update
+TimeoutStartSec=10min
+
+# Sandbox: el script solo puede escribir en su estado y en su config de Docker
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/nmpalavecino /opt/nmpalavecino-site/.docker
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes

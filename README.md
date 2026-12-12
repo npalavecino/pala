@@ -21,7 +21,7 @@ Building reliable platforms, high-performing teams, and the future of technology
 | Hosting | Hetzner Cloud VPS · Docker Compose |
 | Proxy | Nginx Proxy Manager · Let's Encrypt SSL |
 | DNS/CDN | Cloudflare · Proxied |
-| Security | Cloudflare Access · Tailscale · UFW |
+| Security | Cloudflare Access · Tailscale SSH · Hetzner Cloud Firewall · pull-based deploy |
 
 ## Architecture
 
@@ -81,7 +81,7 @@ Stage 2 — Security   (parallel)
            · Config   Trivy config (Dockerfile) · zizmor (GitHub Actions security)
 Stage 3 — Testing    Jest (80% threshold) · Playwright E2E incl. security headers & CSP
 Stage 4 — Docker     Build · Trivy image scan (blocking) · CycloneDX SBOM · push scanned image
-Stage 5 — Deploy     SSH (host key verified) · pull immutable sha tag · health check
+Stage 5 — Deploy     VPS pulls the image itself · pipeline waits for new /api/version
 Stage 6 — DAST       Required security headers in prod · OWASP ZAP baseline (passive)
 ```
 
@@ -120,23 +120,21 @@ npm run test:e2e     # Playwright E2E tests
 
 ## Deployment
 
-### Automated (recommended)
+### Pull-based (automatic)
 
-Push to `main` triggers the full CI/CD pipeline. The site is live in ~10 minutes.
+Push to `main` runs the pipeline, which publishes the image to ghcr.io only after build, security scans and tests pass.
+The VPS checks ghcr.io every minute and deploys the new image itself, with health check and automatic rollback.
+**GitHub never connects to the server** and stores no server credentials; stage 5 only confirms that
+`/api/version` in production reports the new image tag.
 
-### Manual deploy from VPS
-
-```bash
-cd ~/projects/nmpalavecino-site
-bash scripts/deploy.sh
-```
+Server setup, rollback and operations: [`deploy/vps/README.md`](deploy/vps/README.md).
 
 ### Contact form
 
 The `/hablemos` form posts to `/api/contact`, which sends the message by email through [Resend](https://resend.com).
 It validates input on client and server, drops bots via a honeypot field and limits each IP to 5 messages per 10 minutes.
 
-Set these variables (see `.env.example`). Locally use `.env.local`; on the VPS put them in a `.env` file next to `docker-compose.yml`:
+Set these variables (see `.env.example`). Locally use `.env.local`; on the VPS they go in `/opt/nmpalavecino-site/.env`:
 
 | Variable | Description |
 |---|---|
@@ -148,30 +146,14 @@ Without them the form shows an error pointing to the direct email instead of pre
 
 ### GitHub Secrets required
 
-| Secret | Description |
-|---|---|
-| `VPS_HOST` | Public IP of the Hetzner VPS |
-| `VPS_USER` | SSH user — a non-root `deploy` user in the `docker` group |
-| `VPS_SSH_KEY` | SSH private key content |
-| `VPS_SSH_FINGERPRINT` | SHA256 fingerprint of the VPS host key (prevents MITM): `ssh-keyscan -t ed25519 <host> \| ssh-keygen -lf - \| awk '{print $2}'` |
-
-`GITHUB_TOKEN` is provided automatically by GitHub Actions.
-
-### VPS setup (first time)
-
-```bash
-mkdir -p ~/projects/nmpalavecino-site
-cd ~/projects/nmpalavecino-site
-# Copy docker-compose.yml to the server
-# First push to main triggers the deploy
-```
+None. `GITHUB_TOKEN` (provided automatically) is enough to publish to ghcr.io.
 
 ## Infrastructure
 
 ### VPS (Hetzner Cloud CX22)
 
 ```
-OS:        Ubuntu 22.04 LTS
+OS:        Ubuntu 26.04 LTS
 CPU:       2 vCPU
 RAM:       4 GB
 Disk:      40 GB NVMe
@@ -189,8 +171,8 @@ nmpalavecino          → this site (Next.js)
 ```
 Cloudflare            → DNS, CDN, DDoS protection, SSL termination
 Cloudflare Access     → Zero Trust auth for admin services
-Tailscale             → Private mesh VPN for SSH access
-UFW                   → Firewall (80, 443 only)
+Tailscale SSH         → Admin access only through the tailnet
+Hetzner Firewall      → Only 80/443 reachable from the internet
 ```
 
 ## Project structure

@@ -16,3 +16,10 @@ test('hero section renders name', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: /Nicolás Palavecino/i })).toBeVisible()
 })
+
+test('version endpoint reports the deployed image and is not cached', async ({ request }) => {
+  const res = await request.get('/api/version')
+  expect(res.status()).toBe(200)
+  expect(res.headers()['cache-control']).toContain('no-store')
+  expect(await res.json()).toEqual({ version: expect.any(String) })
+})

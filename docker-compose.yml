@@ -4,14 +4,15 @@ networks:
 
 services:
   nmpalavecino:
-    # El pipeline fija IMAGE_TAG al tag inmutable del commit (sha-xxxxxxx).
-    # Para un rollback: IMAGE_TAG=sha-<commit anterior> docker compose up -d
+    # En el VPS vive en /opt/nmpalavecino-site (ver deploy/vps/README.md).
+    # Por defecto sigue `latest`, que el pipeline solo publica tras pasar todos los
+    # escaneos. Rollback: IMAGE_TAG=sha-<commit> en .env (el timer lo aplica solo).
     image: ghcr.io/npalavecino/nmpalavecino-site:${IMAGE_TAG:-latest}
     container_name: nmpalavecino
     restart: unless-stopped
     environment:
       - NODE_ENV=production
-      # Formulario de contacto — definir en un archivo .env junto a este compose (no versionado)
+      # Formulario de contacto: valores en .env junto a este compose (no versionado, 640 root:deploy)
       - RESEND_API_KEY=${RESEND_API_KEY}
       - CONTACT_TO_EMAIL=${CONTACT_TO_EMAIL}
       - CONTACT_FROM_EMAIL=${CONTACT_FROM_EMAIL}

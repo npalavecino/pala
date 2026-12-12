@@ -2,7 +2,7 @@ name: CI/CD — nmpalavecinov.com
 
 # ┌───────────────────────────────────────────────────────────────────────────┐
 # │ 1 Build → 2 Security (deps · secrets · SAST · config) → 3 Testing         │
-# │ → 4 Docker (build · Trivy · SBOM · push) → 5 Deploy → 6 Post-deploy DAST   │
+# │ → 4 Docker (build · Trivy · SBOM · push) → 5 Deploy (pull) → 6 DAST        │
 # │                                                                           │
 # │ PRs y develop: stages 1–3. Push a main: todo. Lunes: re-escaneo (1–3 + 6)  │
 # │ para detectar CVEs nuevas en código que no cambió.                        │
@@ -324,6 +324,8 @@ jobs:
           context: .
           push: false
           load: true
+          build-args: |
+            APP_VERSION=${{ steps.tag.outputs.tag }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
@@ -383,67 +385,45 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   # ════════════════════════════════════════════════════════
-  # STAGE 5 — DEPLOY
-  # SSH (host verificado) → pull del tag inmutable → health check
+  # STAGE 5 — DEPLOY (modelo pull)
+  # GitHub NO se conecta al VPS ni guarda credenciales del servidor.
+  # El VPS revisa ghcr.io cada minuto (deploy/vps/) y despliega la imagen
+  # nueva si queda healthy. Este job solo confirma que producción la sirve.
   # ════════════════════════════════════════════════════════
   deploy:
-    name: '5 · Deploy to VPS'
+    name: '5 · Deploy (verificación)'
     runs-on: ubuntu-24.04
     needs: docker
     timeout-minutes: 15
-    permissions:
-      packages: read # el token que viaja al VPS solo puede leer imágenes
+    permissions: {}
     environment:
       name: production
       url: https://nmpalavecinov.com
 
     steps:
-      - name: Deploy via SSH
-        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+      - name: Esperar a que producción sirva la versión nueva
         env:
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GHCR_USER: ${{ github.actor }}
-          IMAGE_TAG: ${{ needs.docker.outputs.image_tag }}
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          # Verifica la identidad del servidor (evita MITM). Obtener con:
-          #   ssh-keyscan -t ed25519 <host> | ssh-keygen -lf - | awk '{print $2}'
-          fingerprint: ${{ secrets.VPS_SSH_FINGERPRINT }}
-          port: 22
-          envs: GHCR_TOKEN,GHCR_USER,IMAGE_TAG
-          script: |
-            set -euo pipefail
-            echo "🚀 Deploy ${IMAGE_TAG}"
-
-            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
-
-            cd ~/projects/nmpalavecino-site
-            export IMAGE_TAG
-            docker compose pull
-            docker logout ghcr.io   # no dejar credenciales en el servidor
-            docker compose up -d --remove-orphans
-
-            echo "⏳ Esperando health check..."
-            for i in $(seq 1 12); do
-              STATUS=$(docker inspect --format='{{.State.Health.Status}}' nmpalavecino 2>/dev/null || echo "starting")
-              echo "  [$i/12] $STATUS"
-              [ "$STATUS" = "healthy" ] && break
-              [ "$i" -eq 12 ] && { docker logs nmpalavecino --tail=50; exit 1; }
-              sleep 10
-            done
-
-            docker image prune -f
-            echo "✅ Deploy completado — $(date)"
+          EXPECTED: ${{ needs.docker.outputs.image_tag }}
+        run: |
+          echo "Esperando ${EXPECTED} en ${SITE_URL}/api/version (máx. 10 min)…"
+          for i in $(seq 1 60); do
+            CURRENT=$(curl -fsS --max-time 10 "${SITE_URL}/api/version" | jq -r .version 2>/dev/null || echo "?")
+            echo "  [$i/60] producción: ${CURRENT}"
+            if [ "$CURRENT" = "$EXPECTED" ]; then
+              echo "✅ ${EXPECTED} en producción"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "❌ Producción no sirve ${EXPECTED} tras 10 min."
+          echo "   En el VPS: journalctl -u nmpalavecino-update.service -n 50"
+          exit 1
 
       - name: Verificar sitio en producción
         run: |
-          sleep 15
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$SITE_URL" || echo "000")
           echo "HTTP status: $STATUS"
           [ "$STATUS" = "200" ] || { echo "❌ Sitio no responde"; exit 1; }
-          echo "✅ $SITE_URL OK"
 
       - name: Resumen
         if: always()
@@ -456,7 +436,7 @@ jobs:
             echo "|---|---|"
             echo "| **URL** | ${SITE_URL} |"
             echo "| **Imagen** | \`${IMAGE_TAG}\` |"
-            echo "| **Commit** | \`${GITHUB_SHA}\` |"
+            echo "| **Modelo** | pull: el VPS descarga la imagen; GitHub no accede al servidor |"
             echo "| **Fecha** | $(date -u) |"
           } >> "$GITHUB_STEP_SUMMARY"
 
