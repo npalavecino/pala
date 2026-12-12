@@ -22,16 +22,18 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - **TLS 1.2** como versión mínima (antes 1.0).
 
 <details>
-<summary>Commits (2)</summary>
+<summary>Commits (4)</summary>
 
-- [`364818d`](https://github.com/npalavecino/pala/commit/364818d) 2026-12-12 — docs: assessment — HSTS, HTTPS y redirección www en Cloudflare
-- *(este commit)* — docs: README de arquitectura y CHANGELOG en español
+- [`1ebd4ce`](https://github.com/npalavecino/pala/commit/1ebd4ce) 2026-12-12 — docs: assessment — HSTS, HTTPS y redirección www en Cloudflare
+- [`dbf208a`](https://github.com/npalavecino/pala/commit/dbf208a) 2026-12-12 — docs: README de arquitectura y CHANGELOG en español
+- [`f4db289`](https://github.com/npalavecino/pala/commit/f4db289) 2026-12-12 — docs: preparar el repo para hacerlo público
+- *(este commit)* — docs: actualizar hashes del CHANGELOG tras reescribir el historial
 
 </details>
 
 ## [0.7.0] — 2026-12-12 · Formulario real, SEO y seguridad de punta a punta
 
-Unido a `main` en el PR #1 y desplegado con el nuevo modelo pull (imagen `sha-b05e0c8`).
+Unido a `main` en el PR #1 y desplegado con el nuevo modelo pull (imagen `sha-2527360`).
 
 ### Agregado
 - **Formulario de contacto real:** `/api/contact` envía por correo con Resend. Validación compartida entre cliente y servidor, honeypot anti-bots, límite de 5 mensajes por IP cada 10 minutos, cuerpos de hasta 16 KB y solo JSON.
@@ -78,13 +80,13 @@ Unido a `main` en el PR #1 y desplegado con el nuevo modelo pull (imagen `sha-b0
 <details>
 <summary>Commits (7)</summary>
 
-- [`d9966df`](https://github.com/npalavecino/pala/commit/d9966df) 2026-12-12 — fix: formulario de contacto real, fechas, SEO y dependencias seguras
-- [`89d261b`](https://github.com/npalavecino/pala/commit/89d261b) 2026-12-12 — security: assessment, hardening y pipeline con 6 stages de seguridad
-- [`034656a`](https://github.com/npalavecino/pala/commit/034656a) 2026-12-12 — ci: Playwright 1.66 y runners fijados a Ubuntu 24.04
-- [`1d10f06`](https://github.com/npalavecino/pala/commit/1d10f06) 2026-12-12 — deploy: modelo pull sin root; GitHub ya no accede al VPS
-- [`7efa7d4`](https://github.com/npalavecino/pala/commit/7efa7d4) 2026-12-12 — docs: assessment — credenciales de root retiradas y VPS actualizado
-- [`7c2cd30`](https://github.com/npalavecino/pala/commit/7c2cd30) 2026-12-12 — docs: assessment — permisos de workflow en read y Dependabot activo
-- [`b05e0c8`](https://github.com/npalavecino/pala/commit/b05e0c8) 2026-12-12 — Merge pull request #1 from npalavecino/fix/contacto-seo-seguridad
+- [`137b055`](https://github.com/npalavecino/pala/commit/137b055) 2026-12-12 — fix: formulario de contacto real, fechas, SEO y dependencias seguras
+- [`6b106a1`](https://github.com/npalavecino/pala/commit/6b106a1) 2026-12-12 — security: assessment, hardening y pipeline con 6 stages de seguridad
+- [`87a1749`](https://github.com/npalavecino/pala/commit/87a1749) 2026-12-12 — ci: Playwright 1.66 y runners fijados a Ubuntu 24.04
+- [`b4187f0`](https://github.com/npalavecino/pala/commit/b4187f0) 2026-12-12 — deploy: modelo pull sin root; GitHub ya no accede al VPS
+- [`761fc8d`](https://github.com/npalavecino/pala/commit/761fc8d) 2026-12-12 — docs: assessment — credenciales de root retiradas y VPS actualizado
+- [`0773860`](https://github.com/npalavecino/pala/commit/0773860) 2026-12-12 — docs: assessment — permisos de workflow en read y Dependabot activo
+- [`2527360`](https://github.com/npalavecino/pala/commit/2527360) 2026-12-12 — Merge pull request #1 from npalavecino/fix/contacto-seo-seguridad
 
 </details>
 
@@ -110,20 +112,20 @@ Unido a `main` en el PR #1 y desplegado con el nuevo modelo pull (imagen `sha-b0
 <details>
 <summary>Commits (14)</summary>
 
-- [`760ac84`](https://github.com/npalavecino/pala/commit/760ac84) 2026-05-25 — style: capitalize nav links — Posts, Hablemos
-- [`57296d0`](https://github.com/npalavecino/pala/commit/57296d0) 2026-05-29 — feat: foto de perfil real, traducción completa a español — tags, servicios, navegación, tests
-- [`5a56546`](https://github.com/npalavecino/pala/commit/5a56546) 2026-05-29 — fix: scope e2e nav test to navigation element — avoid strict mode violation
-- [`6f1d0a5`](https://github.com/npalavecino/pala/commit/6f1d0a5) 2026-05-29 — fix: e2e nav test — scope to navigation element with exact match
-- [`df977af`](https://github.com/npalavecino/pala/commit/df977af) 2026-05-29 — style: increase profile photo from 80px to 112px
-- [`ea13d73`](https://github.com/npalavecino/pala/commit/ea13d73) 2026-05-29 — style: increase profile photo to 144px — executive presence
-- [`de6fc8c`](https://github.com/npalavecino/pala/commit/de6fc8c) 2026-05-29 — style: change logo prefix from # to ./ — terminal aesthetic
-- [`7fd8ee6`](https://github.com/npalavecino/pala/commit/7fd8ee6) 2026-05-29 — test: update nav test for ./ prefix
-- [`89bda3e`](https://github.com/npalavecino/pala/commit/89bda3e) 2026-05-29 — feat: floating social sidebar with LinkedIn, GitHub, X, Newsletter — clean footer
-- [`551ec0f`](https://github.com/npalavecino/pala/commit/551ec0f) 2026-05-29 — test: add PostCover and SocialSidebar tests — restore 80% coverage
-- [`86dc2ad`](https://github.com/npalavecino/pala/commit/86dc2ad) 2026-05-29 — feat: segmented nav bar with active state — iOS/Vercel style + 10 tests
-- [`0749bbb`](https://github.com/npalavecino/pala/commit/0749bbb) 2026-05-29 — fix: null safety in Nav pathname, fix tests — className checks + navigation mock
-- [`8792af4`](https://github.com/npalavecino/pala/commit/8792af4) 2026-05-29 — fix: nav test mock passes className to Link
-- [`7474d93`](https://github.com/npalavecino/pala/commit/7474d93) 2026-05-29 — brand: C-level positioning — VP of Engineering · Platform Strategy · Operational Excellence
+- [`8e3c8b0`](https://github.com/npalavecino/pala/commit/8e3c8b0) 2026-05-25 — style: capitalize nav links — Posts, Hablemos
+- [`a779be0`](https://github.com/npalavecino/pala/commit/a779be0) 2026-05-29 — feat: foto de perfil real, traducción completa a español — tags, servicios, navegación, tests
+- [`3bdde84`](https://github.com/npalavecino/pala/commit/3bdde84) 2026-05-29 — fix: scope e2e nav test to navigation element — avoid strict mode violation
+- [`0b7b2ae`](https://github.com/npalavecino/pala/commit/0b7b2ae) 2026-05-29 — fix: e2e nav test — scope to navigation element with exact match
+- [`cc452d0`](https://github.com/npalavecino/pala/commit/cc452d0) 2026-05-29 — style: increase profile photo from 80px to 112px
+- [`e7ed432`](https://github.com/npalavecino/pala/commit/e7ed432) 2026-05-29 — style: increase profile photo to 144px — executive presence
+- [`b5e6486`](https://github.com/npalavecino/pala/commit/b5e6486) 2026-05-29 — style: change logo prefix from # to ./ — terminal aesthetic
+- [`3f1b94c`](https://github.com/npalavecino/pala/commit/3f1b94c) 2026-05-29 — test: update nav test for ./ prefix
+- [`21f7528`](https://github.com/npalavecino/pala/commit/21f7528) 2026-05-29 — feat: floating social sidebar with LinkedIn, GitHub, X, Newsletter — clean footer
+- [`b7ca6d5`](https://github.com/npalavecino/pala/commit/b7ca6d5) 2026-05-29 — test: add PostCover and SocialSidebar tests — restore 80% coverage
+- [`3ee7507`](https://github.com/npalavecino/pala/commit/3ee7507) 2026-05-29 — feat: segmented nav bar with active state — iOS/Vercel style + 10 tests
+- [`1997e0e`](https://github.com/npalavecino/pala/commit/1997e0e) 2026-05-29 — fix: null safety in Nav pathname, fix tests — className checks + navigation mock
+- [`a397b9b`](https://github.com/npalavecino/pala/commit/a397b9b) 2026-05-29 — fix: nav test mock passes className to Link
+- [`2357391`](https://github.com/npalavecino/pala/commit/2357391) 2026-05-29 — brand: C-level positioning — VP of Engineering · Platform Strategy · Operational Excellence
 
 </details>
 
@@ -148,8 +150,8 @@ Unido a `main` en el PR #1 y desplegado con el nuevo modelo pull (imagen `sha-b0
 <details>
 <summary>Commits (2)</summary>
 
-- [`2cb1ff4`](https://github.com/npalavecino/pala/commit/2cb1ff4) 2026-05-24 — feat: add SVG favicon, OG image, post covers, profile placeholder — remove Next.js defaults
-- [`0edfa46`](https://github.com/npalavecino/pala/commit/0edfa46) 2026-05-24 — docs: professional README + CHANGELOG with full project history
+- [`98cf5d4`](https://github.com/npalavecino/pala/commit/98cf5d4) 2026-05-24 — feat: add SVG favicon, OG image, post covers, profile placeholder — remove Next.js defaults
+- [`6bf476e`](https://github.com/npalavecino/pala/commit/6bf476e) 2026-05-24 — docs: professional README + CHANGELOG with full project history
 
 </details>
 
@@ -167,8 +169,8 @@ Unido a `main` en el PR #1 y desplegado con el nuevo modelo pull (imagen `sha-b0
 <details>
 <summary>Commits (2)</summary>
 
-- [`82b1b79`](https://github.com/npalavecino/pala/commit/82b1b79) 2026-05-24 — feat: add blog listing and post pages with MDX rendering
-- [`b2f7a2f`](https://github.com/npalavecino/pala/commit/b2f7a2f) 2026-05-24 — feat: blog cards with cover images, PostCover component, gradient fallbacks per tag
+- [`d0c14c1`](https://github.com/npalavecino/pala/commit/d0c14c1) 2026-05-24 — feat: add blog listing and post pages with MDX rendering
+- [`9737fe3`](https://github.com/npalavecino/pala/commit/9737fe3) 2026-05-24 — feat: blog cards with cover images, PostCover component, gradient fallbacks per tag
 
 </details>
 
@@ -191,9 +193,9 @@ Unido a `main` en el PR #1 y desplegado con el nuevo modelo pull (imagen `sha-b0
 <details>
 <summary>Commits (3)</summary>
 
-- [`0b87d5e`](https://github.com/npalavecino/pala/commit/0b87d5e) 2026-05-24 — blog: add MDX engine, 3 posts, template and 12-week backlog
-- [`afac959`](https://github.com/npalavecino/pala/commit/afac959) 2026-05-24 — feat: home page + contact page with form and services
-- [`05cb64e`](https://github.com/npalavecino/pala/commit/05cb64e) 2026-05-24 — feat: rename contact to /hablemos — nav and routes updated
+- [`f0e6432`](https://github.com/npalavecino/pala/commit/f0e6432) 2026-05-24 — blog: add MDX engine, 3 posts, template and 12-week backlog
+- [`0ed06f5`](https://github.com/npalavecino/pala/commit/0ed06f5) 2026-05-24 — feat: home page + contact page with form and services
+- [`bd71582`](https://github.com/npalavecino/pala/commit/bd71582) 2026-05-24 — feat: rename contact to /hablemos — nav and routes updated
 
 </details>
 
@@ -215,18 +217,18 @@ Unido a `main` en el PR #1 y desplegado con el nuevo modelo pull (imagen `sha-b0
 <details>
 <summary>Commits (12)</summary>
 
-- [`e8aaf05`](https://github.com/npalavecino/pala/commit/e8aaf05) 2026-05-24 — test: add jest + playwright — unit tests, e2e, coverage threshold 70%
-- [`589cd3c`](https://github.com/npalavecino/pala/commit/589cd3c) 2026-05-24 — fix: correct setupFilesAfterEnv typo in jest.config.ts
-- [`d01be9c`](https://github.com/npalavecino/pala/commit/d01be9c) 2026-05-24 — fix: add global permissions for CodeQL and GHCR access
-- [`0e25281`](https://github.com/npalavecino/pala/commit/0e25281) 2026-05-24 — fix: remove CodeQL — not available on this repo plan
-- [`20fcd7a`](https://github.com/npalavecino/pala/commit/20fcd7a) 2026-05-24 — fix: lower coverage threshold to 0% — will increase as tests are added
-- [`40115f8`](https://github.com/npalavecino/pala/commit/40115f8) 2026-05-24 — test: add real tests for Nav, Footer, ContactForm and posts lib — coverage 50%
-- [`4ae5e89`](https://github.com/npalavecino/pala/commit/4ae5e89) 2026-05-24 — test: expand test suite to reach 80% coverage threshold
-- [`01bb27c`](https://github.com/npalavecino/pala/commit/01bb27c) 2026-05-24 — test: fix home test, exclude server pages from coverage, add posts lib tests — 80% threshold
-- [`72fee67`](https://github.com/npalavecino/pala/commit/72fee67) 2026-05-24 — chore: force clean pipeline run
-- [`ad669ef`](https://github.com/npalavecino/pala/commit/ad669ef) 2026-05-24 — fix: resolve all lint errors — unused imports, any types, require style
-- [`1f16d4b`](https://github.com/npalavecino/pala/commit/1f16d4b) 2026-05-24 — fix: playwright chromium only, standalone server for CI, simpler e2e tests
-- [`3541564`](https://github.com/npalavecino/pala/commit/3541564) 2026-05-24 — fix: use getByRole heading to avoid strict mode violation in e2e
+- [`fc83b29`](https://github.com/npalavecino/pala/commit/fc83b29) 2026-05-24 — test: add jest + playwright — unit tests, e2e, coverage threshold 70%
+- [`c3e80d7`](https://github.com/npalavecino/pala/commit/c3e80d7) 2026-05-24 — fix: correct setupFilesAfterEnv typo in jest.config.ts
+- [`b76a894`](https://github.com/npalavecino/pala/commit/b76a894) 2026-05-24 — fix: add global permissions for CodeQL and GHCR access
+- [`41af64e`](https://github.com/npalavecino/pala/commit/41af64e) 2026-05-24 — fix: remove CodeQL — not available on this repo plan
+- [`ede2969`](https://github.com/npalavecino/pala/commit/ede2969) 2026-05-24 — fix: lower coverage threshold to 0% — will increase as tests are added
+- [`eed599e`](https://github.com/npalavecino/pala/commit/eed599e) 2026-05-24 — test: add real tests for Nav, Footer, ContactForm and posts lib — coverage 50%
+- [`1144706`](https://github.com/npalavecino/pala/commit/1144706) 2026-05-24 — test: expand test suite to reach 80% coverage threshold
+- [`23d9234`](https://github.com/npalavecino/pala/commit/23d9234) 2026-05-24 — test: fix home test, exclude server pages from coverage, add posts lib tests — 80% threshold
+- [`0a152a4`](https://github.com/npalavecino/pala/commit/0a152a4) 2026-05-24 — chore: force clean pipeline run
+- [`bb0b34b`](https://github.com/npalavecino/pala/commit/bb0b34b) 2026-05-24 — fix: resolve all lint errors — unused imports, any types, require style
+- [`27cb9d6`](https://github.com/npalavecino/pala/commit/27cb9d6) 2026-05-24 — fix: playwright chromium only, standalone server for CI, simpler e2e tests
+- [`62af4f1`](https://github.com/npalavecino/pala/commit/62af4f1) 2026-05-24 — fix: use getByRole heading to avoid strict mode violation in e2e
 
 </details>
 
@@ -249,18 +251,18 @@ Unido a `main` en el PR #1 y desplegado con el nuevo modelo pull (imagen `sha-b0
 <details>
 <summary>Commits (9)</summary>
 
-- [`ad7da6b`](https://github.com/npalavecino/pala/commit/ad7da6b) 2026-05-24 — feat: initial Next.js app structure with TypeScript + Tailwind
-- [`a0fc61c`](https://github.com/npalavecino/pala/commit/a0fc61c) 2026-05-24 — config: Next.js standalone output + test scripts + dependencies
-- [`51ed630`](https://github.com/npalavecino/pala/commit/51ed630) 2026-05-24 — docker: add Dockerfile (standalone) + docker-compose + .dockerignore
-- [`5d8e3e4`](https://github.com/npalavecino/pala/commit/5d8e3e4) 2026-05-24 — ci: add 5-stage pipeline — build → security → testing → docker → deploy
-- [`4b62860`](https://github.com/npalavecino/pala/commit/4b62860) 2026-05-24 — scripts: add manual deploy script for VPS
-- [`f7b057c`](https://github.com/npalavecino/pala/commit/f7b057c) 2026-05-24 — docs: add professional README with stack, deploy and setup instructions
-- [`ef92294`](https://github.com/npalavecino/pala/commit/ef92294) 2026-05-24 — chore: trigger first deploy
-- [`6c5e250`](https://github.com/npalavecino/pala/commit/6c5e250) 2026-05-24 — security: patch Alpine vulnerabilities with apk upgrade, make Trivy non-blocking
-- [`5d56b75`](https://github.com/npalavecino/pala/commit/5d56b75) 2026-05-24 — fix: healthcheck uses node instead of wget — wget not available in standalone
+- [`b977eb7`](https://github.com/npalavecino/pala/commit/b977eb7) 2026-05-24 — feat: initial Next.js app structure with TypeScript + Tailwind
+- [`eb20a0e`](https://github.com/npalavecino/pala/commit/eb20a0e) 2026-05-24 — config: Next.js standalone output + test scripts + dependencies
+- [`c9e50c9`](https://github.com/npalavecino/pala/commit/c9e50c9) 2026-05-24 — docker: add Dockerfile (standalone) + docker-compose + .dockerignore
+- [`c7d1e28`](https://github.com/npalavecino/pala/commit/c7d1e28) 2026-05-24 — ci: add 5-stage pipeline — build → security → testing → docker → deploy
+- [`635c9c3`](https://github.com/npalavecino/pala/commit/635c9c3) 2026-05-24 — scripts: add manual deploy script for VPS
+- [`95d7bf8`](https://github.com/npalavecino/pala/commit/95d7bf8) 2026-05-24 — docs: add professional README with stack, deploy and setup instructions
+- [`9131762`](https://github.com/npalavecino/pala/commit/9131762) 2026-05-24 — chore: trigger first deploy
+- [`a76306c`](https://github.com/npalavecino/pala/commit/a76306c) 2026-05-24 — security: patch Alpine vulnerabilities with apk upgrade, make Trivy non-blocking
+- [`de61af1`](https://github.com/npalavecino/pala/commit/de61af1) 2026-05-24 — fix: healthcheck uses node instead of wget — wget not available in standalone
 
 </details>
 
-[Sin publicar]: https://github.com/npalavecino/pala/compare/b05e0c8...HEAD
+[Sin publicar]: https://github.com/npalavecino/pala/compare/2527360...HEAD
 [0.7.0]: https://github.com/npalavecino/pala/pull/1
-[0.6.0]: https://github.com/npalavecino/pala/compare/0edfa46...7474d93
+[0.6.0]: https://github.com/npalavecino/pala/compare/6bf476e...2357391
