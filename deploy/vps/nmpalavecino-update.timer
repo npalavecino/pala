@@ -1,0 +1,10 @@
+[Unit]
+Description=nmpalavecinov.com — revisar imagen nueva cada minuto
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=60s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

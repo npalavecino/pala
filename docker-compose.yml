@@ -4,13 +4,32 @@ networks:
 
 services:
   nmpalavecino:
-    image: ghcr.io/npalavecino/nmpalavecino-site:latest
+    # En el VPS vive en /opt/nmpalavecino-site (ver deploy/vps/README.md).
+    # Por defecto sigue `latest`, que el pipeline solo publica tras pasar todos los
+    # escaneos. Rollback: IMAGE_TAG=sha-<commit> en .env (el timer lo aplica solo).
+    image: ghcr.io/npalavecino/nmpalavecino-site:${IMAGE_TAG:-latest}
     container_name: nmpalavecino
     restart: unless-stopped
     environment:
       - NODE_ENV=production
+      # Formulario de contacto: valores en .env junto a este compose (no versionado, 640 root:deploy)
+      - RESEND_API_KEY=${RESEND_API_KEY}
+      - CONTACT_TO_EMAIL=${CONTACT_TO_EMAIL}
+      - CONTACT_FROM_EMAIL=${CONTACT_FROM_EMAIL}
     networks:
       - proxy
+    # ── Hardening ──────────────────────────────────────────────
+    read_only: true                 # el código no puede modificarse en runtime
+    tmpfs:
+      - /tmp
+      - /app/.next/cache:uid=1001,gid=1001
+    security_opt:
+      - no-new-privileges:true      # bloquea escalada vía setuid
+    cap_drop:
+      - ALL                         # Node en el puerto 3000 no necesita capabilities
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 200
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://localhost:3000/').then(r=>{process.exit(r.ok?0:1)}).catch(()=>process.exit(1))"]
       interval: 30s

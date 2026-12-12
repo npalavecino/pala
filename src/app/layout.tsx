@@ -25,11 +25,13 @@ export const metadata: Metadata = {
     locale: 'es_CL',
     url: 'https://nmpalavecinov.com',
     siteName: 'Nicolás Palavecino',
-    images: [{ url: '/og-image.svg', width: 1200, height: 630 }],
   },
   twitter: {
     card: 'summary_large_image',
     site: '@nmpalavecino',
+  },
+  alternates: {
+    types: { 'application/rss+xml': [{ url: '/feed.xml', title: 'Nicolás Palavecino — RSS' }] },
   },
   robots: { index: true, follow: true },
   metadataBase: new URL('https://nmpalavecinov.com'),

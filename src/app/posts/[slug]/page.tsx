@@ -4,7 +4,7 @@ import { MDXRemote } from 'next-mdx-remote/rsc'
 import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
 import PostCover from '@/components/PostCover'
-import { getPostBySlug, getAllSlugs, TAG_LABELS } from '@/lib/posts'
+import { getPostBySlug, getAllSlugs, formatDate, TAG_LABELS, SITE_URL, AUTHOR_NAME } from '@/lib/posts'
 import type { Tag } from '@/lib/posts'
 import type { Metadata } from 'next'
 
@@ -13,15 +13,6 @@ const TAG_STYLES: Record<Tag, string> = {
   leadership: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
   platform: 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300',
   strategy: 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
-}
-
-function formatearFecha(dateStr: string): string {
-  const date = new Date(dateStr)
-  return date.toLocaleDateString('es-CL', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
 }
 
 type Params = Promise<{ slug: string }>
@@ -39,13 +30,14 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     title: post.title,
     description: post.excerpt,
+    alternates: { canonical: `/posts/${post.slug}` },
     openGraph: {
       title: post.title,
       description: post.excerpt,
       type: 'article',
+      url: `/posts/${post.slug}`,
       publishedTime: post.date,
-      authors: ['Nicolás Palavecino'],
-      images: post.coverImage ? [{ url: post.coverImage }] : [],
+      authors: [AUTHOR_NAME],
     },
   }
 }
@@ -56,8 +48,26 @@ export default async function PostPage({ params }: { params: Params }) {
 
   if (!post) notFound()
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.excerpt,
+    datePublished: post.date,
+    inLanguage: 'es',
+    url: `${SITE_URL}/posts/${post.slug}`,
+    image: `${SITE_URL}/posts/${post.slug}/opengraph-image`,
+    author: { '@type': 'Person', name: AUTHOR_NAME, url: SITE_URL },
+  }
+
   return (
     <>
+      {/* JSON-LD con datos propios del frontmatter; `<` se escapa para impedir cerrar el <script>. */}
+      <script
+        type="application/ld+json"
+        // nosemgrep
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      />
       <Nav />
       <main className="max-w-2xl mx-auto px-6">
 
@@ -89,7 +99,7 @@ export default async function PostPage({ params }: { params: Params }) {
             {post.title}
           </h1>
           <div className="flex items-center gap-4 text-sm text-zinc-400">
-            <span>{formatearFecha(post.date)}</span>
+            <span>{formatDate(post.date)}</span>
             <span>·</span>
             <span>{post.readingTime} min de lectura</span>
             <span>·</span>

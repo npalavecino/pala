@@ -1,6 +1,10 @@
 import type { Config } from 'jest'
 import nextJest from 'next/jest.js'
 
+// Zona horaria fija detrás de UTC: hace que los tests detecten bugs de fechas
+// (ej. "2025-01-06" mostrado como 5 de enero) también en CI, que corre en UTC.
+process.env.TZ = 'America/Santiago'
+
 const createJestConfig = nextJest({ dir: './' })
 
 const config: Config = {

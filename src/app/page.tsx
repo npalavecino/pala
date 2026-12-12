@@ -9,13 +9,6 @@ export const metadata: Metadata = {
   description: 'Construyendo plataformas confiables, equipos de alto rendimiento y el futuro del liderazgo tecnológico.',
 }
 
-const TAG_LABELS_LOCAL: Record<string, string> = {
-  sre: 'SRE',
-  leadership: 'Liderazgo',
-  platform: 'Plataforma',
-  strategy: 'Estrategia',
-}
-
 const CREENCIAS = [
   {
     title: 'La confiabilidad es un resultado de negocio',

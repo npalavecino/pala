@@ -1,26 +1,36 @@
 name: CI/CD — nmpalavecinov.com
 
+# ┌───────────────────────────────────────────────────────────────────────────┐
+# │ 1 Build → 2 Security (deps · secrets · SAST · config) → 3 Testing         │
+# │ → 4 Docker (build · Trivy · SBOM · push) → 5 Deploy (pull) → 6 DAST        │
+# │                                                                           │
+# │ PRs y develop: stages 1–3. Push a main: todo. Lunes: re-escaneo (1–3 + 6)  │
+# │ para detectar CVEs nuevas en código que no cambió.                        │
+# └───────────────────────────────────────────────────────────────────────────┘
+
 on:
   push:
     branches: [main, develop]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: '0 11 * * 1' # lunes 08:00 Chile
   workflow_dispatch:
 
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository_owner }}/nmpalavecino-site
-  NODE_VERSION: '20'
+  NODE_VERSION: '24'
+  SITE_URL: https://nmpalavecinov.com
 
+# Ningún job comparte credenciales de cancelar deploys: en main los runs
+# se encolan; en PRs el run nuevo cancela al anterior.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-permissions:
-  contents: read
-  actions: read
-  security-events: write
-  packages: write
+# Mínimo privilegio: el token no tiene permisos salvo los que pide cada job.
+permissions: {}
 
 jobs:
 
@@ -29,26 +39,26 @@ jobs:
   # Falla rápido: types, lint y compilación Next.js
   # ════════════════════════════════════════════════════════
   build:
-    name: Build
-    runs-on: ubuntu-latest
+    name: '1 · Build'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: read
 
-    outputs:
-      build_success: ${{ steps.build.outcome }}
-
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
 
       - name: Instalar dependencias
-        run: npm ci --frozen-lockfile
+        run: npm ci --no-audit --no-fund
 
       - name: Type check
         run: npm run type-check
@@ -57,14 +67,13 @@ jobs:
         run: npm run lint
 
       - name: Build Next.js
-        id: build
         run: npm run build
         env:
           NODE_ENV: production
           NEXT_TELEMETRY_DISABLED: 1
 
       - name: Cachear build para stages siguientes
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             .next
@@ -74,86 +83,182 @@ jobs:
 
       - name: Resumen
         run: |
-          echo "### Build OK ✅" >> $GITHUB_STEP_SUMMARY
-          echo "- TypeScript: sin errores" >> $GITHUB_STEP_SUMMARY
-          echo "- ESLint: sin warnings" >> $GITHUB_STEP_SUMMARY
-          echo "- Next.js build: exitoso" >> $GITHUB_STEP_SUMMARY
+          {
+            echo "### 1 · Build ✅"
+            echo "- TypeScript, ESLint y Next.js build OK (Node ${NODE_VERSION})"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   # ════════════════════════════════════════════════════════
   # STAGE 2 — SECURITY
-  # Solo corre si el build pasó
+  # Cuatro escaneos en paralelo. Todos deben pasar para testear.
   # ════════════════════════════════════════════════════════
-  security:
-    name: Security Scan
-    runs-on: ubuntu-latest
+
+  # 2a · Dependencias: CVEs conocidas + firmas del registry npm
+  security-deps:
+    name: '2 · Security · Dependencias'
+    runs-on: ubuntu-24.04
     needs: build
+    timeout-minutes: 10
     permissions:
       contents: read
-      security-events: write
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
 
       - name: Restaurar build cacheado
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             .next
             public
             node_modules
           key: build-${{ github.sha }}
+          fail-on-cache-miss: true
 
-      # Vulnerabilidades en dependencias npm
-      - name: npm audit
+      # Producción: tolerancia cero desde severidad moderada
+      - name: npm audit — producción (moderate+)
+        run: npm audit --omit=dev --audit-level=moderate
+
+      # Herramientas de desarrollo/CI: bloquea high y critical
+      - name: npm audit — todo (high+)
         run: npm audit --audit-level=high
 
-      # Secrets hardcodeados en el código
-      - name: Gitleaks — detectar secrets expuestos
-        uses: gitleaks/gitleaks-action@v2
+      # Verifica que cada paquete instalado está firmado por el registry
+      # (detecta paquetes alterados en tránsito o en un mirror)
+      - name: npm audit signatures
+        run: npm audit signatures
+
+  # 2b · Secrets en todo el historial de git
+  security-secrets:
+    name: '2 · Security · Secrets'
+    runs-on: ubuntu-24.04
+    needs: build
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read # gitleaks lista los commits del PR
+
+    steps:
+      - name: Checkout (historial completo)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: false
 
-      - name: Resumen
+  # 2c · SAST: análisis estático del código (XSS, inyecciones, malas prácticas)
+  security-sast:
+    name: '2 · Security · SAST'
+    runs-on: ubuntu-24.04
+    needs: build
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    container:
+      image: semgrep/semgrep:1.189.0
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Bloquea solo severidad ERROR; WARNING/INFO quedan en el log para revisión.
+      # Falsos positivos justificados: comentario `// nosemgrep` en la línea.
+      - name: Semgrep
         run: |
-          echo "### Security OK ✅" >> $GITHUB_STEP_SUMMARY
-          echo "- npm audit: sin vulnerabilidades high/critical" >> $GITHUB_STEP_SUMMARY
-          echo "- Gitleaks: sin secrets expuestos" >> $GITHUB_STEP_SUMMARY
+          semgrep scan \
+            --config p/javascript --config p/typescript --config p/react \
+            --config p/nextjs --config p/nodejs --config p/secrets \
+            --exclude node_modules --exclude .next --exclude coverage \
+            --metrics off --severity ERROR --error
+
+  # 2d · Configuración: Dockerfile (IaC) y seguridad de los propios workflows
+  security-config:
+    name: '2 · Security · Config & Workflows'
+    runs-on: ubuntu-24.04
+    needs: build
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Malas configuraciones en Dockerfile (root, secretos, etc.)
+      - name: Trivy — misconfig Dockerfile
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: config
+          scan-ref: .
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+
+      # Inyección de comandos, permisos excesivos, acciones sin fijar, etc.
+      - name: zizmor — auditoría de GitHub Actions
+        run: pipx run zizmor==1.33.1 --min-severity medium --persona regular .github/workflows
 
   # ════════════════════════════════════════════════════════
   # STAGE 3 — TESTING
-  # Unit tests + cobertura mínima 70%
+  # Unit tests (cobertura ≥ 80%) + E2E (incluye security headers)
   # ════════════════════════════════════════════════════════
   testing:
-    name: Testing
-    runs-on: ubuntu-latest
-    needs: security
+    name: '3 · Testing'
+    runs-on: ubuntu-24.04
+    needs: [security-deps, security-secrets, security-sast, security-config]
+    timeout-minutes: 20
+    permissions:
+      contents: read
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
 
       - name: Restaurar build cacheado
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             .next
             public
             node_modules
           key: build-${{ github.sha }}
+          fail-on-cache-miss: true
 
       - name: Unit tests + cobertura
         run: npm run test:ci
 
       - name: Subir reporte de cobertura
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: coverage-report-${{ github.sha }}
           path: coverage/
           retention-days: 14
 
-      - name: E2E tests
+      - name: E2E tests (funcionales + security headers)
         run: |
           npx playwright install --with-deps chromium
           cp -r .next/static .next/standalone/.next/static
@@ -164,56 +269,47 @@ jobs:
           BASE_URL: http://localhost:3000
 
       - name: Subir reporte E2E
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: playwright-report-${{ github.sha }}
           path: playwright-report/
           retention-days: 7
 
-      - name: Resumen
-        run: |
-          echo "### Testing OK ✅" >> $GITHUB_STEP_SUMMARY
-          echo "- Unit tests: pasaron" >> $GITHUB_STEP_SUMMARY
-          echo "- Cobertura: ≥ 70%" >> $GITHUB_STEP_SUMMARY
-          echo "- E2E: pasaron" >> $GITHUB_STEP_SUMMARY
-
   # ════════════════════════════════════════════════════════
   # STAGE 4 — DOCKER IMAGE
-  # Build, Trivy scan y push a ghcr.io
+  # Build → Trivy (bloqueante) → SBOM → push de la MISMA imagen escaneada
   # Solo en push a main
   # ════════════════════════════════════════════════════════
   docker:
-    name: Docker Image
-    runs-on: ubuntu-latest
+    name: '4 · Docker Image'
+    runs-on: ubuntu-24.04
     needs: testing
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    timeout-minutes: 20
     permissions:
       contents: read
       packages: write
-      security-events: write
 
     outputs:
-      image_digest: ${{ steps.push.outputs.digest }}
-      image_tags: ${{ steps.meta.outputs.tags }}
+      image_tag: ${{ steps.tag.outputs.tag }}
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Login a GitHub Container Registry
-        uses: docker/login-action@v3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: false
+
+      - name: Tag inmutable del commit
+        id: tag
+        run: echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
 
       - name: Setup Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Extraer metadata
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
@@ -221,115 +317,163 @@ jobs:
             type=raw,value=latest
             type=raw,value=prod-${{ github.run_number }}
 
-      # Build sin push para escanear primero
-      - name: Build imagen para escaneo
-        uses: docker/build-push-action@v5
+      # Se construye una sola vez y se carga en el daemon local
+      - name: Build imagen
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           push: false
           load: true
-          tags: scan-target:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      # Escaneo de vulnerabilidades en la imagen
-      - name: Trivy — escaneo de imagen
-        uses: aquasecurity/trivy-action@master
-        with:
-          image-ref: scan-target:latest
-          format: table
-          
-          severity: CRITICAL,HIGH
-          exit-code: '0'
-        continue-on-error: true
-
-
-
-      # Push imagen final limpia
-      - name: Push imagen a ghcr.io
-        id: push
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          push: true
+          build-args: |
+            APP_VERSION=${{ steps.tag.outputs.tag }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      # Bloqueante: no se publica una imagen con CVEs HIGH/CRITICAL que tengan parche
+      - name: Trivy — escaneo de imagen
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.tag.outputs.tag }}
+          format: table
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'
+
+      # Inventario de componentes (SBOM) para responder rápido ante una CVE nueva
+      - name: Trivy — generar SBOM (CycloneDX)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.tag.outputs.tag }}
+          format: cyclonedx
+          output: sbom.cdx.json
+          skip-setup-trivy: true
+
+      - name: Subir SBOM
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-${{ github.sha }}
+          path: sbom.cdx.json
+          retention-days: 90
+
+      - name: Login a GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Push de la imagen exacta que se escaneó (no un rebuild)
+      - name: Push imagen a ghcr.io
+        env:
+          IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+        run: docker push --all-tags "$IMAGE"
+
       - name: Resumen
+        env:
+          IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          TAG: ${{ steps.tag.outputs.tag }}
         run: |
-          echo "### Docker Image OK ✅" >> $GITHUB_STEP_SUMMARY
-          echo "| Campo | Valor |" >> $GITHUB_STEP_SUMMARY
-          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
-          echo "| Image | \`${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}\` |" >> $GITHUB_STEP_SUMMARY
-          echo "| Digest | \`${{ steps.push.outputs.digest }}\` |" >> $GITHUB_STEP_SUMMARY
-          echo "| Run | #${{ github.run_number }} |" >> $GITHUB_STEP_SUMMARY
+          {
+            echo "### 4 · Docker Image ✅"
+            echo "| Campo | Valor |"
+            echo "|---|---|"
+            echo "| Imagen | \`${IMAGE}:${TAG}\` |"
+            echo "| Trivy | sin CVEs HIGH/CRITICAL con parche |"
+            echo "| SBOM | artifact \`sbom-${GITHUB_SHA}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   # ════════════════════════════════════════════════════════
-  # STAGE 5 — DEPLOY
-  # SSH al VPS, pull imagen, restart, health check
+  # STAGE 5 — DEPLOY (modelo pull)
+  # GitHub NO se conecta al VPS ni guarda credenciales del servidor.
+  # El VPS revisa ghcr.io cada minuto (deploy/vps/) y despliega la imagen
+  # nueva si queda healthy. Este job solo confirma que producción la sirve.
   # ════════════════════════════════════════════════════════
   deploy:
-    name: Deploy to VPS
-    runs-on: ubuntu-latest
+    name: '5 · Deploy (verificación)'
+    runs-on: ubuntu-24.04
     needs: docker
+    timeout-minutes: 15
+    permissions: {}
     environment:
       name: production
       url: https://nmpalavecinov.com
 
     steps:
-      - name: Deploy via SSH
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          port: 22
-          script: |
-            set -e
-            echo "🚀 Deploy #${{ github.run_number }} — commit ${{ github.sha }}"
-
-            echo "${{ secrets.GITHUB_TOKEN }}" | \
-              docker login ghcr.io -u ${{ github.actor }} --password-stdin
-
-            cd ~/projects/nmpalavecino-site
-
-            docker compose pull
-
-            docker compose up -d --remove-orphans
-
-            echo "⏳ Esperando health check..."
-            for i in {1..12}; do
-              STATUS=$(docker inspect \
-                --format='{{.State.Health.Status}}' \
-                nmpalavecino 2>/dev/null || echo "starting")
-              echo "  [$i/12] $STATUS"
-              [ "$STATUS" = "healthy" ] && break
-              [ $i -eq 12 ] && { docker logs nmpalavecino --tail=50; exit 1; }
-              sleep 10
-            done
-
-            docker image prune -f
-            echo "✅ Deploy completado — $(date)"
+      - name: Esperar a que producción sirva la versión nueva
+        env:
+          EXPECTED: ${{ needs.docker.outputs.image_tag }}
+        run: |
+          echo "Esperando ${EXPECTED} en ${SITE_URL}/api/version (máx. 10 min)…"
+          for i in $(seq 1 60); do
+            CURRENT=$(curl -fsS --max-time 10 "${SITE_URL}/api/version" | jq -r .version 2>/dev/null || echo "?")
+            echo "  [$i/60] producción: ${CURRENT}"
+            if [ "$CURRENT" = "$EXPECTED" ]; then
+              echo "✅ ${EXPECTED} en producción"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "❌ Producción no sirve ${EXPECTED} tras 10 min."
+          echo "   En el VPS: journalctl -u nmpalavecino-update.service -n 50"
+          exit 1
 
       - name: Verificar sitio en producción
         run: |
-          sleep 15
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
-            https://nmpalavecinov.com || echo "000")
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$SITE_URL" || echo "000")
           echo "HTTP status: $STATUS"
           [ "$STATUS" = "200" ] || { echo "❌ Sitio no responde"; exit 1; }
-          echo "✅ nmpalavecinov.com OK"
 
-      - name: Resumen final
+      - name: Resumen
         if: always()
+        env:
+          IMAGE_TAG: ${{ needs.docker.outputs.image_tag }}
         run: |
-          echo "### Deploy Summary" >> $GITHUB_STEP_SUMMARY
-          echo "| | |" >> $GITHUB_STEP_SUMMARY
-          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
-          echo "| **URL** | https://nmpalavecinov.com |" >> $GITHUB_STEP_SUMMARY
-          echo "| **Run** | #${{ github.run_number }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| **Commit** | \`${{ github.sha }}\` |" >> $GITHUB_STEP_SUMMARY
-          echo "| **Autor** | ${{ github.actor }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| **Fecha** | $(date -u) |" >> $GITHUB_STEP_SUMMARY
+          {
+            echo "### 5 · Deploy"
+            echo "| | |"
+            echo "|---|---|"
+            echo "| **URL** | ${SITE_URL} |"
+            echo "| **Imagen** | \`${IMAGE_TAG}\` |"
+            echo "| **Modelo** | pull: el VPS descarga la imagen; GitHub no accede al servidor |"
+            echo "| **Fecha** | $(date -u) |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # ════════════════════════════════════════════════════════
+  # STAGE 6 — POST-DEPLOY SECURITY (DAST)
+  # Verifica headers en producción + escaneo pasivo OWASP ZAP.
+  # Corre tras cada deploy y en el re-escaneo semanal.
+  # ════════════════════════════════════════════════════════
+  dast:
+    name: '6 · Security · Producción (DAST)'
+    runs-on: ubuntu-24.04
+    needs: deploy
+    if: ${{ !cancelled() && (needs.deploy.result == 'success' || github.event_name == 'schedule') }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+
+    steps:
+      # Bloqueante: si un header falta en producción (ej. lo quitó un proxy), el job falla
+      - name: Security headers en producción
+        run: |
+          set -u
+          HEADERS=$(curl -sSI "$SITE_URL")
+          echo "$HEADERS"
+          FAIL=0
+          for h in content-security-policy strict-transport-security x-content-type-options \
+                   x-frame-options referrer-policy permissions-policy; do
+            if echo "$HEADERS" | grep -qi "^$h:"; then echo "✅ $h"; else echo "❌ falta $h"; FAIL=1; fi
+          done
+          if echo "$HEADERS" | grep -qi "^x-powered-by:"; then echo "❌ expone x-powered-by"; FAIL=1; fi
+          exit $FAIL
+
+      # Escaneo pasivo (no ataca, solo observa respuestas). Informe como artifact.
+      - name: OWASP ZAP baseline
+        uses: zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25 # v0.15.0
+        with:
+          target: ${{ env.SITE_URL }}
+          allow_issue_writing: false
+          fail_action: false
+          artifact_name: zap-report-${{ github.run_id }}

@@ -90,3 +90,63 @@ describe('ContactForm', () => {
     })
   })
 })
+
+describe('ContactForm submission', () => {
+  const originalFetch = global.fetch
+
+  function fillValidForm() {
+    fireEvent.click(screen.getByText('Asesoría').closest('button')!)
+    fireEvent.change(screen.getByPlaceholderText(/nombre y apellido/i), { target: { value: 'Ana' } })
+    fireEvent.change(screen.getByPlaceholderText(/tu@email.com/i), { target: { value: 'ana@empresa.cl' } })
+    fireEvent.change(screen.getByPlaceholderText(/contame brevemente/i), { target: { value: 'Hola' } })
+    fireEvent.click(screen.getByRole('button', { name: /enviar mensaje/i }))
+  }
+
+  afterEach(() => {
+    global.fetch = originalFetch
+  })
+
+  it('posts to /api/contact and shows success', async () => {
+    const fetchMock = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true }) })
+    global.fetch = fetchMock as unknown as typeof fetch
+    render(<ContactForm />)
+    fillValidForm()
+
+    expect(await screen.findByText('Mensaje enviado')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledWith('/api/contact', expect.objectContaining({ method: 'POST' }))
+    const sent = JSON.parse(fetchMock.mock.calls[0][1].body)
+    expect(sent).toMatchObject({ service: 'advisory', name: 'Ana', email: 'ana@empresa.cl', message: 'Hola' })
+  })
+
+  it('shows the server error when sending fails', async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: false,
+      json: async () => ({ error: 'El formulario no está disponible.' }),
+    }) as unknown as typeof fetch
+    render(<ContactForm />)
+    fillValidForm()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('El formulario no está disponible.')
+    expect(screen.queryByText('Mensaje enviado')).not.toBeInTheDocument()
+  })
+
+  it('shows field errors returned by the server', async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: false,
+      json: async () => ({ errors: { email: 'Email inválido' } }),
+    }) as unknown as typeof fetch
+    render(<ContactForm />)
+    fillValidForm()
+
+    expect(await screen.findByText('Email inválido')).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent(/no pude enviar/i)
+  })
+
+  it('shows a network error when fetch throws', async () => {
+    global.fetch = jest.fn().mockRejectedValue(new Error('offline')) as unknown as typeof fetch
+    render(<ContactForm />)
+    fillValidForm()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/sin conexión/i)
+  })
+})
