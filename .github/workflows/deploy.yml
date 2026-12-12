@@ -40,7 +40,7 @@ jobs:
   # ════════════════════════════════════════════════════════
   build:
     name: '1 · Build'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
@@ -96,7 +96,7 @@ jobs:
   # 2a · Dependencias: CVEs conocidas + firmas del registry npm
   security-deps:
     name: '2 · Security · Dependencias'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: build
     timeout-minutes: 10
     permissions:
@@ -139,7 +139,7 @@ jobs:
   # 2b · Secrets en todo el historial de git
   security-secrets:
     name: '2 · Security · Secrets'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: build
     timeout-minutes: 10
     permissions:
@@ -162,7 +162,7 @@ jobs:
   # 2c · SAST: análisis estático del código (XSS, inyecciones, malas prácticas)
   security-sast:
     name: '2 · Security · SAST'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: build
     timeout-minutes: 15
     permissions:
@@ -189,7 +189,7 @@ jobs:
   # 2d · Configuración: Dockerfile (IaC) y seguridad de los propios workflows
   security-config:
     name: '2 · Security · Config & Workflows'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: build
     timeout-minutes: 10
     permissions:
@@ -220,7 +220,7 @@ jobs:
   # ════════════════════════════════════════════════════════
   testing:
     name: '3 · Testing'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [security-deps, security-secrets, security-sast, security-config]
     timeout-minutes: 20
     permissions:
@@ -283,7 +283,7 @@ jobs:
   # ════════════════════════════════════════════════════════
   docker:
     name: '4 · Docker Image'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: testing
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     timeout-minutes: 20
@@ -388,7 +388,7 @@ jobs:
   # ════════════════════════════════════════════════════════
   deploy:
     name: '5 · Deploy to VPS'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: docker
     timeout-minutes: 15
     permissions:
@@ -467,7 +467,7 @@ jobs:
   # ════════════════════════════════════════════════════════
   dast:
     name: '6 · Security · Producción (DAST)'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: deploy
     if: ${{ !cancelled() && (needs.deploy.result == 'success' || github.event_name == 'schedule') }}
     timeout-minutes: 20
