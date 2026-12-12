@@ -4,7 +4,9 @@ networks:
 
 services:
   nmpalavecino:
-    image: ghcr.io/npalavecino/nmpalavecino-site:latest
+    # El pipeline fija IMAGE_TAG al tag inmutable del commit (sha-xxxxxxx).
+    # Para un rollback: IMAGE_TAG=sha-<commit anterior> docker compose up -d
+    image: ghcr.io/npalavecino/nmpalavecino-site:${IMAGE_TAG:-latest}
     container_name: nmpalavecino
     restart: unless-stopped
     environment:
@@ -15,6 +17,18 @@ services:
       - CONTACT_FROM_EMAIL=${CONTACT_FROM_EMAIL}
     networks:
       - proxy
+    # ── Hardening ──────────────────────────────────────────────
+    read_only: true                 # el código no puede modificarse en runtime
+    tmpfs:
+      - /tmp
+      - /app/.next/cache:uid=1001,gid=1001
+    security_opt:
+      - no-new-privileges:true      # bloquea escalada vía setuid
+    cap_drop:
+      - ALL                         # Node en el puerto 3000 no necesita capabilities
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 200
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://localhost:3000/').then(r=>{process.exit(r.ok?0:1)}).catch(()=>process.exit(1))"]
       interval: 30s

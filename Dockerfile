@@ -1,13 +1,16 @@
+# Imagen base fijada por digest (inmutable); Dependabot actualiza los tres FROM
+# (.github/dependabot.yml). Node 24 = LTS con soporte hasta abril 2028.
+
 # ─── Stage 1: deps ───────────────────────────────────────────────
-FROM node:20-alpine AS deps
+FROM node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS deps
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-RUN npm ci --frozen-lockfile
+RUN npm ci --no-audit --no-fund
 
 # ─── Stage 2: builder ────────────────────────────────────────────
-FROM node:20-alpine AS builder
+FROM node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS builder
 WORKDIR /app
 
 COPY --from=deps /app/node_modules ./node_modules
@@ -19,11 +22,15 @@ ENV NODE_ENV=production
 RUN npm run build
 
 # ─── Stage 3: runner (imagen final liviana) ───────────────────────
-FROM node:20-alpine AS runner
+FROM node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS runner
 WORKDIR /app
 
-# Parchear TODAS las vulnerabilidades del sistema base
-RUN apk update && apk upgrade --no-cache && rm -rf /var/cache/apk/*
+# Parchear el sistema base y quitar npm/npx/corepack: el runtime solo
+# necesita `node`, y npm arrastra dependencias con CVEs frecuentes.
+RUN apk upgrade --no-cache && \
+    rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+           /opt/yarn* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -41,6 +48,6 @@ USER nextjs
 EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
-  CMD wget -qO- http://localhost:3000/ || exit 1
+  CMD wget -qO- http://127.0.0.1:3000/ >/dev/null || exit 1
 
 CMD ["node", "server.js"]

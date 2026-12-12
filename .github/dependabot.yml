@@ -1,0 +1,41 @@
+# Dependabot: PRs semanales con actualizaciones. Cada PR pasa por el pipeline
+# completo (build, seguridad, tests) antes de poder mergearse.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Santiago
+    open-pull-requests-limit: 5
+    # Espera 3 días tras una release antes de proponerla: la mayoría de los
+    # paquetes comprometidos en npm se detectan y retiran en ese plazo.
+    cooldown:
+      default-days: 3
+    groups:
+      minor-y-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Santiago
+    cooldown:
+      default-days: 3
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Santiago
+    # Solo parches de la misma versión mayor de Node (24.x)
+    ignore:
+      - dependency-name: node
+        update-types: [version-update:semver-major]

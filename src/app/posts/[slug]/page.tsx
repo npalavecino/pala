@@ -62,8 +62,10 @@ export default async function PostPage({ params }: { params: Params }) {
 
   return (
     <>
+      {/* JSON-LD con datos propios del frontmatter; `<` se escapa para impedir cerrar el <script>. */}
       <script
         type="application/ld+json"
+        // nosemgrep
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
       <Nav />

@@ -70,23 +70,31 @@ git push origin main
 
 ## CI/CD Pipeline
 
-5-stage pipeline triggered on every push to `main`:
+6-stage pipeline with security gates. Full detail and rationale: [`docs/SECURITY_ASSESSMENT.md`](docs/SECURITY_ASSESSMENT.md).
 
 ```
 Stage 1 — Build      TypeScript check · ESLint · Next.js build
-Stage 2 — Security   npm audit · Gitleaks (secret scanning)
-Stage 3 — Testing    Jest unit tests (80% threshold) · Playwright E2E
-Stage 4 — Docker     Build image · Trivy scan · Push to ghcr.io
-Stage 5 — Deploy     SSH to VPS · Pull image · Restart · Health check · HTTP verify
+Stage 2 — Security   (parallel)
+           · Deps     npm audit (prod ≥ moderate, all ≥ high) · npm audit signatures
+           · Secrets  Gitleaks over full git history
+           · SAST     Semgrep (JS/TS/React/Next.js/Node/secrets)
+           · Config   Trivy config (Dockerfile) · zizmor (GitHub Actions security)
+Stage 3 — Testing    Jest (80% threshold) · Playwright E2E incl. security headers & CSP
+Stage 4 — Docker     Build · Trivy image scan (blocking) · CycloneDX SBOM · push scanned image
+Stage 5 — Deploy     SSH (host key verified) · pull immutable sha tag · health check
+Stage 6 — DAST       Required security headers in prod · OWASP ZAP baseline (passive)
 ```
 
-Pull requests run stages 1–3 only. Docker build and deploy only on `main`.
+- Pull requests and `develop`: stages 1–3.
+- Push to `main`: all stages.
+- Every Monday (schedule): stages 1–3 + 6, to catch new CVEs in unchanged code.
+- All actions are pinned by commit SHA; Dependabot (`.github/dependabot.yml`) keeps them, npm and the Docker base image up to date.
 
 ## Development
 
 ### Prerequisites
 
-- Node.js 20.9+
+- Node.js 24 (LTS)
 - npm 10+
 
 ### Local development
@@ -143,8 +151,9 @@ Without them the form shows an error pointing to the direct email instead of pre
 | Secret | Description |
 |---|---|
 | `VPS_HOST` | Public IP of the Hetzner VPS |
-| `VPS_USER` | SSH user (root) |
+| `VPS_USER` | SSH user — a non-root `deploy` user in the `docker` group |
 | `VPS_SSH_KEY` | SSH private key content |
+| `VPS_SSH_FINGERPRINT` | SHA256 fingerprint of the VPS host key (prevents MITM): `ssh-keyscan -t ed25519 <host> \| ssh-keygen -lf - \| awk '{print $2}'` |
 
 `GITHUB_TOKEN` is provided automatically by GitHub Actions.
 
