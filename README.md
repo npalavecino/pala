@@ -10,7 +10,7 @@ Building reliable platforms, high-performing teams, and the future of technology
 
 | Layer | Technology |
 |---|---|
-| Framework | Next.js 14 · App Router · SSG |
+| Framework | Next.js 16 · App Router · SSG |
 | Language | TypeScript · strict mode |
 | Styling | Tailwind CSS · dark mode ready |
 | Blog | MDX · gray-matter · reading-time |
@@ -39,7 +39,10 @@ Internet → Cloudflare (DNS + CDN + SSL)
 | `/` | Home — hero, beliefs, expertise, recent posts |
 | `/posts` | Blog listing — cards with cover images and tags |
 | `/posts/[slug]` | Article — MDX rendered with typography |
-| `/hablemos` | Contact — services + form with validation |
+| `/hablemos` | Contact — services + form that emails via Resend (`/contact` redirects here) |
+| `/feed.xml` | RSS feed of published posts |
+| `/sitemap.xml` | Sitemap generated from published posts |
+| `opengraph-image` | PNG social preview images (site + one per post), generated at build time |
 
 ## Blog System
 
@@ -83,7 +86,7 @@ Pull requests run stages 1–3 only. Docker build and deploy only on `main`.
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 20.9+
 - npm 10+
 
 ### Local development
@@ -119,6 +122,21 @@ Push to `main` triggers the full CI/CD pipeline. The site is live in ~10 minutes
 cd ~/projects/nmpalavecino-site
 bash scripts/deploy.sh
 ```
+
+### Contact form
+
+The `/hablemos` form posts to `/api/contact`, which sends the message by email through [Resend](https://resend.com).
+It validates input on client and server, drops bots via a honeypot field and limits each IP to 5 messages per 10 minutes.
+
+Set these variables (see `.env.example`). Locally use `.env.local`; on the VPS put them in a `.env` file next to `docker-compose.yml`:
+
+| Variable | Description |
+|---|---|
+| `RESEND_API_KEY` | Resend API key |
+| `CONTACT_TO_EMAIL` | Inbox that receives the messages |
+| `CONTACT_FROM_EMAIL` | Sender on a Resend-verified domain, e.g. `Web <web@nmpalavecinov.com>` |
+
+Without them the form shows an error pointing to the direct email instead of pretending to send.
 
 ### GitHub Secrets required
 
@@ -173,11 +191,17 @@ src/
 ├── app/
 │   ├── layout.tsx              # Root layout with metadata
 │   ├── page.tsx                # Home page
+│   ├── opengraph-image.tsx     # Site social preview (PNG)
+│   ├── sitemap.ts              # /sitemap.xml
+│   ├── feed.xml/route.ts       # /feed.xml (RSS)
+│   ├── _og/template.tsx        # Shared social image design
+│   ├── api/contact/route.ts    # Sends contact form email via Resend
 │   ├── posts/
 │   │   ├── page.tsx            # Blog listing
-│   │   └── [slug]/page.tsx     # Individual post
-│   ├── hablemos/page.tsx       # Contact page
-│   └── contact/page.tsx        # Contact (redirect)
+│   │   └── [slug]/
+│   │       ├── page.tsx        # Individual post (canonical + JSON-LD)
+│   │       └── opengraph-image.tsx  # Per-post social preview (PNG)
+│   └── hablemos/page.tsx       # Contact page (/contact redirects here)
 ├── components/
 │   ├── Nav.tsx                 # Navigation
 │   ├── Footer.tsx              # Footer
@@ -187,7 +211,8 @@ src/
 │   ├── _template.mdx           # Post template
 │   └── *.mdx                   # Published posts
 └── lib/
-    └── posts.ts                # Blog engine (read, parse, sort)
+    ├── posts.ts                # Blog engine (read, parse, sort, dates)
+    └── contact.ts              # Contact services + shared validation
 ```
 
 ## Author

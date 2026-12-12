@@ -5,29 +5,30 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'Hablemos',
-  description: 'Advisory, consulting, mentoring y speaking con Nicolás Palavecino — IT Director y Engineering Leader.',
+  description: 'Asesoría, consultoría, mentoría y charlas con Nicolás Palavecino — Director de TI y líder de ingeniería.',
+  alternates: { canonical: '/hablemos' },
 }
 
 const SERVICES_INFO = [
   {
-    title: 'Advisory',
+    title: 'Asesoría',
     desc: 'Acompañamiento continuo para CTOs, IT Directors y founders técnicos. Foco en decisiones estratégicas, arquitectura organizacional y cultura de ingeniería.',
   },
   {
-    title: 'Consulting',
+    title: 'Consultoría',
     desc: 'Proyectos puntuales con entregables claros. Diagnóstico de plataformas, definición de SLOs, procesos de SRE o modernización de infraestructura.',
   },
   {
-    title: 'Mentoring',
+    title: 'Mentoría',
     desc: 'Para ingenieros que quieren crecer hacia roles de liderazgo. Sesiones 1:1 con foco en habilidades de gestión, comunicación y toma de decisiones.',
   },
   {
-    title: 'Speaking',
-    desc: 'Charlas y keynotes sobre SRE, engineering leadership, observabilidad y plataformas. Disponible para conferencias, meetups y eventos corporativos.',
+    title: 'Charlas',
+    desc: 'Charlas y keynotes sobre SRE, liderazgo de ingeniería, observabilidad y plataformas. Disponible para conferencias, meetups y eventos corporativos.',
   },
 ]
 
-export default function ContactPage() {
+export default function HablemosPage() {
   return (
     <>
       <Nav />
@@ -36,7 +37,7 @@ export default function ContactPage() {
         {/* Header */}
         <section className="pt-16 pb-12 border-b border-zinc-100 dark:border-zinc-800">
           <p className="text-xs font-medium text-zinc-400 tracking-widest uppercase mb-4">
-            Work with me
+            Hablemos
           </p>
           <h1 className="text-3xl font-medium tracking-tight mb-4">
             Trabajemos juntos

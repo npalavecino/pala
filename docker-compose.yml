@@ -9,6 +9,10 @@ services:
     restart: unless-stopped
     environment:
       - NODE_ENV=production
+      # Formulario de contacto — definir en un archivo .env junto a este compose (no versionado)
+      - RESEND_API_KEY=${RESEND_API_KEY}
+      - CONTACT_TO_EMAIL=${CONTACT_TO_EMAIL}
+      - CONTACT_FROM_EMAIL=${CONTACT_FROM_EMAIL}
     networks:
       - proxy
     healthcheck:

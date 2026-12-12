@@ -1,35 +1,27 @@
 'use client'
 
 import { useState } from 'react'
+import { SERVICES, validateContact } from '@/lib/contact'
 
 type FormState = 'idle' | 'loading' | 'success' | 'error'
-
-const SERVICES = [
-  { id: 'advisory', label: 'Asesoría', desc: 'Acompañamiento estratégico para líderes tech' },
-  { id: 'consulting', label: 'Consultoría', desc: 'Proyectos puntuales de arquitectura o procesos' },
-  { id: 'mentoring', label: 'Mentoría', desc: 'Para ingenieros que quieren crecer a roles de liderazgo' },
-  { id: 'speaking', label: 'Charlas', desc: 'Charlas y keynotes sobre SRE, liderazgo y plataformas' },
-]
 
 export default function ContactForm() {
   const [service, setService] = useState('')
   const [state, setState] = useState<FormState>('idle')
   const [errors, setErrors] = useState<Record<string, string>>({})
-
-  function validate(data: FormData) {
-    const e: Record<string, string> = {}
-    if (!data.get('name')) e.name = 'Tu nombre es requerido'
-    if (!data.get('email')) e.email = 'El email es requerido'
-    else if (!/\S+@\S+\.\S+/.test(data.get('email') as string)) e.email = 'Email inválido'
-    if (!data.get('message')) e.message = 'Contame de qué se trata'
-    if (!service) e.service = 'Elegí un tipo de colaboración'
-    return e
-  }
+  const [submitError, setSubmitError] = useState('')
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const data = new FormData(e.currentTarget)
-    const errs = validate(data)
+    const payload = {
+      service,
+      name: String(data.get('name') ?? ''),
+      email: String(data.get('email') ?? ''),
+      message: String(data.get('message') ?? ''),
+      website: String(data.get('website') ?? ''),
+    }
+    const errs = validateContact(payload)
 
     if (Object.keys(errs).length > 0) {
       setErrors(errs)
@@ -38,10 +30,28 @@ export default function ContactForm() {
 
     setState('loading')
     setErrors({})
+    setSubmitError('')
 
-    // Simulación — reemplazar con tu endpoint real
-    await new Promise((r) => setTimeout(r, 1200))
-    setState('success')
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      const body = await res.json().catch(() => ({}))
+
+      if (!res.ok) {
+        if (body.errors) setErrors(body.errors)
+        setSubmitError(body.error ?? 'No pude enviar el mensaje. Probá de nuevo.')
+        setState('error')
+        return
+      }
+
+      setState('success')
+    } catch {
+      setSubmitError('Sin conexión. Revisá tu red y probá de nuevo.')
+      setState('error')
+    }
   }
 
   if (state === 'success') {
@@ -57,6 +67,12 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-8">
+
+      {/* Honeypot anti-spam: oculto para personas, los bots lo completan */}
+      <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden">
+        <label htmlFor="website">No completar</label>
+        <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+      </div>
 
       {/* Servicio */}
       <div>
@@ -144,6 +160,10 @@ export default function ContactForm() {
         />
         {errors.message && <p className="text-xs text-red-500 mt-1.5">{errors.message}</p>}
       </div>
+
+      {submitError && (
+        <p role="alert" className="text-sm text-red-500">{submitError}</p>
+      )}
 
       <button
         type="submit"

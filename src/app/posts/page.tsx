@@ -2,7 +2,7 @@ import Link from 'next/link'
 import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
 import PostCover from '@/components/PostCover'
-import { getAllPosts, TAG_LABELS } from '@/lib/posts'
+import { getAllPosts, formatDate, TAG_LABELS } from '@/lib/posts'
 import type { Tag } from '@/lib/posts'
 import type { Metadata } from 'next'
 
@@ -16,15 +16,6 @@ const TAG_STYLES: Record<Tag, string> = {
   leadership: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
   platform: 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300',
   strategy: 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
-}
-
-function formatearFecha(dateStr: string): string {
-  const date = new Date(dateStr)
-  return date.toLocaleDateString('es-CL', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
 }
 
 export default function PostsPage() {
@@ -71,7 +62,7 @@ export default function PostsPage() {
                       {TAG_LABELS[post.tag]}
                     </span>
                     <span className="text-xs text-zinc-400">
-                      {formatearFecha(post.date)}
+                      {formatDate(post.date, 'short')}
                     </span>
                   </div>
 

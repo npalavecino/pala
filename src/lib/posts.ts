@@ -5,6 +5,9 @@ import readingTime from 'reading-time'
 
 const POSTS_DIR = path.join(process.cwd(), 'src/content/posts')
 
+export const SITE_URL = 'https://nmpalavecinov.com'
+export const AUTHOR_NAME = 'Nicolás Palavecino'
+
 export type Tag = 'sre' | 'leadership' | 'platform' | 'strategy'
 
 export interface PostMeta {
@@ -90,8 +93,19 @@ export function getAllTags(): Tag[] {
 }
 
 export function getAllSlugs(): string[] {
-  return fs
-    .readdirSync(POSTS_DIR)
-    .filter(f => f.endsWith('.mdx') && !f.startsWith('_'))
-    .map(f => f.replace(/\.mdx$/, ''))
+  return getAllPosts().map(p => p.slug)
+}
+
+/**
+ * Formatea una fecha `YYYY-MM-DD` del frontmatter.
+ * Se interpreta y muestra en UTC: sin esto, en zonas horarias detrás de UTC
+ * (ej. Chile) la fecha aparece un día antes.
+ */
+export function formatDate(dateStr: string, month: 'long' | 'short' = 'long'): string {
+  return new Date(dateStr).toLocaleDateString('es-CL', {
+    day: 'numeric',
+    month,
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
 }

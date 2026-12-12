@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
   },
   poweredByHeader: false,
+  async redirects() {
+    return [{ source: '/contact', destination: '/hablemos', permanent: true }]
+  },
 };
 
 export default nextConfig;
