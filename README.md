@@ -9,7 +9,7 @@ Este repositorio contiene el sitio (Next.js), su imagen Docker, el pipeline de C
 | **Producción** | https://nmpalavecinov.com |
 | **Imagen** | `ghcr.io/npalavecino/nmpalavecino-site` |
 | **Historial** | [`CHANGELOG.md`](CHANGELOG.md) |
-| **Seguridad** | [`docs/SECURITY_ASSESSMENT.md`](docs/SECURITY_ASSESSMENT.md) |
+| **Seguridad** | [`SECURITY.md`](SECURITY.md) |
 | **Operación del VPS** | [`deploy/vps/README.md`](deploy/vps/README.md) |
 
 ---
@@ -162,13 +162,13 @@ Todas las acciones están fijadas por SHA, cada job tiene solo los permisos que 
 ├── e2e/                             # Tests E2E (Playwright), incl. seguridad
 ├── public/                          # Imágenes, favicon, robots.txt
 ├── deploy/vps/                      # Script y unidades systemd del deploy pull + guía
-├── docs/SECURITY_ASSESSMENT.md      # Informe de seguridad y pendientes
 ├── .github/workflows/deploy.yml     # Pipeline de 6 stages
 ├── .github/dependabot.yml           # Actualizaciones automáticas
 ├── Dockerfile                       # Multi-stage, Node 24 fijado por digest, sin npm en runtime
 ├── docker-compose.yml               # Servicio endurecido (copia en el VPS)
 ├── next.config.ts                   # Encabezados de seguridad, redirecciones
 ├── BLOG_BACKLOG.md                  # Plan editorial
+├── SECURITY.md                      # Política de seguridad y cómo reportar vulnerabilidades
 └── CHANGELOG.md                     # Historial de versiones y commits
 ```
 
@@ -239,7 +239,7 @@ Los tests corren en hora de Chile (`TZ=America/Santiago`, fijada en `jest.config
 
 ## Seguridad
 
-Resumen de las capas; el detalle, los hallazgos y los pendientes están en [`docs/SECURITY_ASSESSMENT.md`](docs/SECURITY_ASSESSMENT.md).
+Resumen de las capas de protección. Para reportar una vulnerabilidad, ver [`SECURITY.md`](SECURITY.md).
 
 - **Borde:** Cloudflare con TLS 1.2+, HSTS de 12 meses con subdominios, HTTPS obligatorio y servicios privados detrás de Cloudflare Access.
 - **Red:** firewall de Hetzner (solo 80/443). La administración entra únicamente por Tailscale.

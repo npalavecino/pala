@@ -61,7 +61,7 @@ export async function POST(request: Request) {
 
   // El límite va antes de todo, para que también cuente los intentos inválidos y de bots.
   // cf-connecting-ip lo fija Cloudflare; solo es confiable si el origen acepta tráfico
-  // únicamente desde Cloudflare (ver docs/SECURITY_ASSESSMENT.md).
+  // únicamente desde Cloudflare (firewall del servidor).
   const ip =
     request.headers.get('cf-connecting-ip') ??
     request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??

@@ -12,7 +12,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ### Documentación
 - README reescrito en español: arquitectura con diagramas, tabla de conexiones (puertos, protocolos y autenticación), flujo de una visita, flujo de deploy, estructura del repo y operación.
 - CHANGELOG en español, con las versiones 0.6.0 y 0.7.0 que faltaban y la lista de commits de cada versión.
-- Informe de seguridad: se registran los cambios de Cloudflare (hallazgo M9).
+- `SECURITY.md`: política de seguridad y canal privado para reportar vulnerabilidades. El informe interno de seguridad se mantiene fuera del repositorio.
+- Documentación sin detalles internos de la infraestructura (nombres de equipos y usuarios, región), para poder publicar el repositorio.
 
 ### Infraestructura (fuera del repo, aplicado en Cloudflare)
 - Redirección 301 de `www` al dominio principal. Antes `https://www` devolvía **error 525** y `http://www` servía el sitio sin cifrar.
@@ -45,7 +46,7 @@ Unido a `main` en el PR #1 y desplegado con el nuevo modelo pull (imagen `sha-b0
   - re-escaneo semanal.
 - Dependabot para npm, GitHub Actions y la imagen Docker.
 - Tests: validación y envío del formulario, borradores, fechas (con zona horaria fija), encabezados de seguridad, violaciones de CSP y límites de la API. Pasaron de 65 a 80 tests unitarios y de 3 a 12 E2E.
-- Informe de seguridad (`docs/SECURITY_ASSESSMENT.md`).
+- Informe de seguridad interno (se mantiene fuera del repositorio).
 
 ### Cambiado
 - Next.js 16.2.6 → 16.5.1 (corrige una vulnerabilidad crítica) y `sharp` 0.34 → 0.35.
